@@ -1,0 +1,30 @@
+# OS & Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Sensitive / Local Configs
+*.local.json
+.env
+.env.*
+
+# Raw & Large Downloaded Datasets (CIC-IoT2023 raw CSVs ~15GB)
+explainablelot/data/raw/
+explainablelot/data/downloads/
+explainablelot/data/candidates/
+explainablelot/data/ready/
+
+# LaTeX Auxiliary Files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
