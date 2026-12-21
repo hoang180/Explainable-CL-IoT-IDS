@@ -1,0 +1,502 @@
+[
+  {
+    "id": "clean.csv:8613",
+    "actual": "Benign",
+    "predicted": "Mirai",
+    "category": "false_alarm",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.4285510778427124,
+    "top_features": [
+      {
+        "feature": "Time_To_Live",
+        "raw_value": "197.8",
+        "contribution": 0.02614778266891045
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "1.0",
+        "contribution": 0.025328239671098592
+      },
+      {
+        "feature": "Max",
+        "raw_value": "206.0",
+        "contribution": -0.021422163345046145
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:18926",
+    "actual": "Recon",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.2483522891998291,
+    "top_features": [
+      {
+        "feature": "DNS",
+        "raw_value": "0.4",
+        "contribution": 0.017162192971235474
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.4",
+        "contribution": -0.017054888529334008
+      },
+      {
+        "feature": "Max",
+        "raw_value": "235.0",
+        "contribution": -0.016463789149062675
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:20666",
+    "actual": "DoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.6710370260942844
+      },
+      {
+        "feature": "Tot sum",
+        "raw_value": "98811.0",
+        "contribution": -0.02387515124748506
+      },
+      {
+        "feature": "ack_count",
+        "raw_value": "79.0",
+        "contribution": -0.006491584886823077
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:33027",
+    "actual": "DDoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.32148732140722175
+      },
+      {
+        "feature": "syn_count",
+        "raw_value": "99.0",
+        "contribution": 0.010475752534097296
+      },
+      {
+        "feature": "ack_flag_number",
+        "raw_value": "0.0",
+        "contribution": -0.0013425610632930044
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:40266",
+    "actual": "Mirai",
+    "predicted": "Mirai",
+    "category": "attack_correct",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.8816558994727416
+      },
+      {
+        "feature": "Tot sum",
+        "raw_value": "55400.0",
+        "contribution": -0.015888326024313795
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.0",
+        "contribution": -0.004469092129857447
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:9739",
+    "actual": "Benign",
+    "predicted": "Mirai",
+    "category": "false_alarm",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.3410011827945709,
+    "top_features": [
+      {
+        "feature": "psh_flag_number",
+        "raw_value": "0.4",
+        "contribution": -0.01875410268420051
+      },
+      {
+        "feature": "ARP",
+        "raw_value": "0.1",
+        "contribution": 0.016885705206878935
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.8",
+        "contribution": 0.015202854156360895
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:14404",
+    "actual": "Recon",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.26222383975982666,
+    "top_features": [
+      {
+        "feature": "psh_flag_number",
+        "raw_value": "0.3",
+        "contribution": -0.011532095287761873
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.4",
+        "contribution": -0.00964435691861074
+      },
+      {
+        "feature": "Max",
+        "raw_value": "156.0",
+        "contribution": -0.009332616114019731
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:27918",
+    "actual": "DoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.8305825253649985
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.0",
+        "contribution": -0.00434303857653032
+      },
+      {
+        "feature": "Protocol Type",
+        "raw_value": "17.0",
+        "contribution": -0.0034099506642401335
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:34814",
+    "actual": "DDoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.6071453222265558
+      },
+      {
+        "feature": "ICMP",
+        "raw_value": "0.98",
+        "contribution": -0.028784394849071693
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.01",
+        "contribution": -0.004118345235188826
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:44429",
+    "actual": "Mirai",
+    "predicted": "Mirai",
+    "category": "attack_correct",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.5466500109817405
+      },
+      {
+        "feature": "Tot sum",
+        "raw_value": "55400.0",
+        "contribution": -0.011355195584088582
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.0",
+        "contribution": -0.0028929734352185228
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:8873",
+    "actual": "Benign",
+    "predicted": "Mirai",
+    "category": "false_alarm",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.2800394892692566,
+    "top_features": [
+      {
+        "feature": "TCP",
+        "raw_value": "0.2",
+        "contribution": -0.018446000763791163
+      },
+      {
+        "feature": "ICMP",
+        "raw_value": "0.3",
+        "contribution": 0.015236973647878203
+      },
+      {
+        "feature": "Max",
+        "raw_value": "390.0",
+        "contribution": -0.01486087216668163
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:16061",
+    "actual": "Recon",
+    "predicted": "Recon",
+    "category": "attack_correct",
+    "explained_class": "Recon",
+    "uncalibrated_probability": 0.25372976064682007,
+    "top_features": [
+      {
+        "feature": "IAT",
+        "raw_value": "0.0467993974685668",
+        "contribution": 0.03807375322891714
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.2",
+        "contribution": 0.03586123919110746
+      },
+      {
+        "feature": "DNS",
+        "raw_value": "0.2",
+        "contribution": -0.01598752074383575
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:25849",
+    "actual": "DoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.6262178493303987
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.0",
+        "contribution": -0.0036549251262190927
+      },
+      {
+        "feature": "ack_flag_number",
+        "raw_value": "0.0",
+        "contribution": -0.0034453260452301138
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:31691",
+    "actual": "DDoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.5919999438073676
+      },
+      {
+        "feature": "ack_flag_number",
+        "raw_value": "0.0",
+        "contribution": -0.0030429598765372872
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.0",
+        "contribution": -0.002841296028102511
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:44886",
+    "actual": "Mirai",
+    "predicted": "Mirai",
+    "category": "attack_correct",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.702967027480293
+      },
+      {
+        "feature": "Tot sum",
+        "raw_value": "52606.0",
+        "contribution": -0.012464793750147187
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "0.01",
+        "contribution": -0.004404846359909316
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:2973",
+    "actual": "Benign",
+    "predicted": "Mirai",
+    "category": "false_alarm",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.43276819586753845,
+    "top_features": [
+      {
+        "feature": "psh_flag_number",
+        "raw_value": "0.0",
+        "contribution": 0.021885278572645016
+      },
+      {
+        "feature": "Time_To_Live",
+        "raw_value": "181.2",
+        "contribution": 0.017671848893268786
+      },
+      {
+        "feature": "Max",
+        "raw_value": "2962.0",
+        "contribution": 0.017421216078063198
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:14702",
+    "actual": "Recon",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 0.28001388907432556,
+    "top_features": [
+      {
+        "feature": "psh_flag_number",
+        "raw_value": "0.3",
+        "contribution": -0.02010766303645715
+      },
+      {
+        "feature": "fin_flag_number",
+        "raw_value": "0.1",
+        "contribution": -0.01344446313411162
+      },
+      {
+        "feature": "Max",
+        "raw_value": "1134.0",
+        "contribution": -0.012860516794889936
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:23788",
+    "actual": "DoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.8879763483109177
+      },
+      {
+        "feature": "ack_flag_number",
+        "raw_value": "0.0",
+        "contribution": -0.0016210755334397787
+      },
+      {
+        "feature": "TCP",
+        "raw_value": "1.0",
+        "contribution": 0.0013973255391250266
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:38379",
+    "actual": "DDoS",
+    "predicted": "Mirai",
+    "category": "attack_misclassified",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.42248093495582517
+      },
+      {
+        "feature": "ack_flag_number",
+        "raw_value": "0.0",
+        "contribution": -0.002336658429223284
+      },
+      {
+        "feature": "HTTPS",
+        "raw_value": "0.0",
+        "contribution": -0.0022307071139674576
+      }
+    ]
+  },
+  {
+    "id": "clean.csv:41027",
+    "actual": "Mirai",
+    "predicted": "Mirai",
+    "category": "attack_correct",
+    "explained_class": "Mirai",
+    "uncalibrated_probability": 1.0,
+    "top_features": [
+      {
+        "feature": "Number",
+        "raw_value": "100.0",
+        "contribution": 0.5666601148928205
+      },
+      {
+        "feature": "Tot sum",
+        "raw_value": "58668.0",
+        "contribution": -0.010602223334909072
+      },
+      {
+        "feature": "Protocol Type",
+        "raw_value": "47.0",
+        "contribution": -0.009533249054728764
+      }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "class_recall_forgetting": 0.07816666666666666,
+  "old_classes": [
+    "Benign",
+    "Recon",
+    "DoS",
+    "DDoS"
+  ],
+  "definition": "mean(max earlier recall - T4 recall); negative means improvement"
+}

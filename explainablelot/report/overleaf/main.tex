@@ -1,0 +1,533 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==========================================
+% GÓI VÀ CẤU HÌNH NGÔN NGỮ (OVERLEAF COMPATIBLE)
+% ==========================================
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+\geometry{a4paper, margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=red,
+    urlcolor=teal
+}
+
+% ==========================================
+% THÔNG TIN TIÊU ĐỀ
+% ==========================================
+\title{\vspace{-1.0cm}\textbf{\Large BÁO CÁO NGHIÊN CỨU KHOA HỌC CUỐI KỲ}\\[0.4cm]
+\textbf{\LARGE Explainable Continual Learning for\\[0.1cm] Adaptive Intrusion Detection in Evolving\\[0.1cm] IoT Networks}}
+
+% Điền MSSV của từng thành viên vào chỗ trống bên dưới trước khi nộp.
+\author{\textbf{\large Nhóm sinh viên thực hiện:}\\[0.2cm]
+\begin{tabular}{ll}
+\textbf{Nguyễn Minh Hoàng} (Nhóm trưởng) & -- MSSV: \underline{\hspace{3.2cm}} \\[0.08cm]
+\textbf{Phạm Văn Minh} & -- MSSV: \underline{\hspace{3.2cm}} \\[0.08cm]
+\textbf{Nguyễn Xuân Bách} & -- MSSV: \underline{\hspace{3.2cm}}
+\end{tabular}}
+\date{\textbf{\large Tháng 12 năm 2026}}
+
+\begin{document}
+
+\singlespacing
+\maketitle
+\vspace{-0.4cm}
+\begin{abstract}
+Trong môi trường mạng Internet vạn vật (IoT) luôn biến đổi, các mô hình phát hiện xâm nhập dựa trên học sâu thường gặp hiện tượng quên thảm khốc khi phải học tuần tự các dạng tấn công mới, trong khi việc huấn luyện lại toàn bộ dữ liệu từ đầu lại quá tốn kém về bộ nhớ và tính toán. Bên cạnh đó, mô hình hộp đen cũng gây khó khăn cho người vận hành trong việc lý giải nguyên nhân cảnh báo. Nghiên cứu này đánh giá giải pháp học tăng dần theo lớp cho bài toán phát hiện xâm nhập IoT trên 50.000 mẫu thuộc năm nhóm lưu lượng của tập dữ liệu CIC-IoT2023. Qua ba lần chạy với các hạt giống khởi tạo khác nhau, kỹ thuật tái hiện trải nghiệm với bộ đệm 2.000 mẫu đã cải thiện điểm Macro-F1 cuối cùng từ 0,0868 (khi học tiếp thuần túy) lên 0,8067, tiệm cận mốc học tập trung toàn bộ dữ liệu là 0,8204 và kéo mức độ quên lớp cũ từ 0,8854 xuống còn 0,0558. Để minh bạch hóa quá trình ra quyết định của mạng nơ-ron MLP, phương pháp SHAP GradientExplainer được áp dụng nhằm xác định các đặc trưng mạng chi phối từng nhãn dự đoán. Ngoài ra, trên các phép chia dữ liệu bổ sung để kiểm tra độ ổn định, nhóm tác giả thử nghiệm hai hướng cải tiến ở giai đoạn cuối: sử dụng ngưỡng cảnh báo kết hợp mô hình cây phân biệt DoS/DDoS giúp giảm tỷ lệ cảnh báo nhầm xuống còn 16,37\%--17,40\%, trong khi kết hợp xác suất giữa MLP và mô hình cây năm lớp học từ bộ đệm trên lần chia kiểm chứng 2029 đã nâng tỷ lệ nhận diện DDoS từ 57,56\% lên 66,24\% nhưng kéo theo tỷ lệ cảnh báo nhầm tăng nhẹ từ 20,09\% lên 21,22\%. Các kết quả này cho thấy rõ sự đánh đổi thực tế giữa khả năng phát hiện đúng loại tấn công và mức độ báo động nhầm trên các đặc trưng lưu lượng tĩnh.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+\onehalfspacing % Giãn dòng 1.5 cho phần nội dung chính
+
+% ==========================================
+% PHẦN 1: GIỚI THIỆU & ĐẶT VẤN ĐỀ
+% ==========================================
+\section{Giới thiệu và Đặt vấn đề}
+
+\subsection{Bối cảnh thực tiễn}
+Mạng Internet vạn vật đóng vai trò nền tảng trong cuộc cách mạng số, kết nối hàng loạt cảm biến, thiết bị gia dụng thông minh và hệ thống điều khiển tự động hóa công nghiệp. Dù vậy, phần lớn các thiết bị mạng biên này đều bị hạn chế đáng kể về năng lực vi xử lý, dung lượng bộ nhớ cũng như nguồn pin tiêu thụ. Nhiều thiết bị được xuất xưởng với các giao thức bảo mật sơ sài và hiếm khi được người dùng cập nhật bản vá lỗ hổng. Những yếu điểm này biến mạng IoT trở thành mục tiêu màu mỡ cho tin tặc khai thác nhằm xây dựng các mạng máy tính ma quy mô lớn, thực hiện các đợt tấn công từ chối dịch vụ hoặc quét do thám hệ thống.
+
+Để bảo vệ hạ tầng mạng, các hệ thống phát hiện xâm nhập sử dụng mô hình học máy và học sâu đã được triển khai rộng rãi. Tuy nhiên, lưu lượng mạng thực tế không bao giờ đứng yên mà luôn phát triển theo thời gian. Các kỹ thuật tấn công mới liên tục được phát triển và đưa vào môi trường mạng. Trong điều kiện đó, việc vận hành một mô hình phân loại tĩnh được huấn luyện một lần duy nhất sẽ sớm bộc lộ nhiều điểm bất cập.
+
+\subsection{Hai thách thức cốt lõi}
+Khi áp dụng học sâu vào việc phát hiện xâm nhập mạng IoT thích ứng, hai trở ngại chính xuất hiện:
+
+Thứ nhất là hiện tượng quên thảm khốc. Khi mô hình tiếp nhận một đợt tấn công hoàn toàn mới, cách tiếp cận đơn giản nhất là tiếp tục huấn luyện mạng nơ-ron trên tập dữ liệu mới thu thập. Quá trình lan truyền ngược sẽ tối ưu các trọng số để phục vụ việc phân biệt lớp tấn công mới này. Tuy nhiên, chính các cập nhật tham số đó lại làm biến dạng ranh giới quyết định mà mô hình đã thiết lập cho các nhóm lưu lượng trước đó. Hậu quả là mô hình nhận diện rất chính xác kiểu tấn công mới xuất hiện nhưng gần như mất trắng khả năng nhận biết các cuộc tấn công cũ và thậm chí coi toàn bộ lưu lượng bình thường là tấn công. Ngược lại, nếu chọn giải pháp lưu trữ toàn bộ dữ liệu lịch sử để huấn luyện lại mô hình từ đầu, hệ thống sẽ đòi hỏi dung lượng lưu trữ khổng lồ và năng lực xử lý vượt xa khả năng của các thiết bị mạng biên.
+
+Thứ hai là tính chất hộp đen của mô hình học sâu. Mạng nơ-ron đưa ra xác suất dự đoán thông qua hàng nghìn phép nhân ma trận phi tuyến phức tạp. Khi một dòng lưu lượng bị dán nhãn là độc hại, nhân viên trực giám sát an ninh mạng không thể biết mô hình dựa trên tiêu chí nào để đưa ra kết luận đó. Nếu thiếu đi sự minh bạch, người quản trị rất khó phân biệt giữa một mối đe dọa thực sự với một sự cố cảnh báo nhầm do nhiễu đặc trưng, từ đó làm giảm niềm tin vào các hệ thống phòng thủ tự động.
+
+\subsection{Mục tiêu và Đóng góp của đề tài}
+Để giải quyết hài hòa hai thách thức trên, đề tài này hướng tới các mục tiêu cụ thể:
+\begin{itemize}
+    \item Thiết lập một kịch bản học tăng dần theo lớp một cách chặt chẽ, mô phỏng quá trình tiếp nhận các đợt tấn công mới theo từng giai đoạn mà không cung cấp nhãn định danh nhiệm vụ khi suy luận.
+    \item Ứng dụng kỹ thuật tái hiện trải nghiệm với bộ nhớ đệm nhỏ để lưu giữ một phần dữ liệu tiêu biểu của các giai đoạn trước, qua đó giảm thiểu hiện tượng quên kiến thức cũ.
+    \item Khảo sát mối tương quan và sự đánh đổi giữa dung lượng bộ nhớ đệm, hiệu năng phân loại tổng thể, tỷ lệ cảnh báo nhầm và thời gian huấn luyện.
+    \item Tích hợp phương pháp trí tuệ nhân tạo có thể giải thích dựa trên giá trị đóng góp Shapley để làm sáng tỏ cơ chế dự đoán của mô hình trên các trường hợp đoán đúng, đoán sai và cảnh báo nhầm.
+\end{itemize}
+
+% ==========================================
+% PHẦN 2: THU THẬP VÀ XỬ LÝ DỮ LIỆU
+% ==========================================
+\section{Thu thập và Xử lý Dữ liệu Thực nghiệm}
+
+\subsection{Tập dữ liệu chuẩn CIC-IoT2023}
+Nghiên cứu sử dụng tập dữ liệu an ninh mạng CIC-IoT2023 do Viện An toàn Thông tin Canada thuộc Đại học New Brunswick công bố. Đây là bộ dữ liệu thực tế quy mô lớn được thu thập trên một mô hình mạng IoT gồm hơn 100 thiết bị vật lý và cảm biến mô phỏng.
+
+Để xây dựng bộ dữ liệu đầu vào cho thực nghiệm, 299 tệp CSV với 39 đặc trưng số đã được kiểm kê. Từ 34 nhãn nguyên bản của CIC-IoT2023, nghiên cứu giữ lại 25 nhãn thuộc phạm vi khảo sát, bao gồm lưu lượng bình thường và 24 biến thể tấn công, sau đó quy tụ về năm nhóm chính theo tài liệu gốc \cite{ciciot2023}:
+\begin{itemize}
+    \item Lưu lượng bình thường: Các hoạt động truyền tải dữ liệu hợp lệ của các thiết bị trong mạng, chiếm khoảng 1,1 triệu dòng dữ liệu thô.
+    \item Do thám: Các hành vi rà quét cổng mạng và thăm dò lỗ hổng dịch vụ, chiếm khoảng 690 nghìn dòng thô.
+    \item Tấn công từ chối dịch vụ đơn nguồn: Hành vi làm tràn ngập tài nguyên mạng xuất phát từ một máy chủ tấn công duy nhất, chiếm khoảng 7,8 triệu dòng thô.
+    \item Tấn công từ chối dịch vụ phân tán: Các cuộc tấn công làm tê liệt dịch vụ được điều phối từ nhiều nguồn phát phân tán, chiếm hơn 33,9 triệu dòng thô.
+    \item Mã độc botnet Mirai: Lưu lượng điều khiển và phát tán mã độc của họ botnet nguy hiểm hàng đầu trên thiết bị IoT, chiếm hơn 2,6 triệu dòng thô.
+\end{itemize}
+Tổng dung lượng dữ liệu thô được quét qua lên tới 46.252.349 bản ghi. Trong quá trình kiểm tra định dạng, hệ thống đã phát hiện và loại bỏ ba dòng dữ liệu bị lỗi thiếu cột ở tệp tấn công DoS-UDP.
+
+\subsection{Quy trình lấy mẫu hai giai đoạn và loại bỏ bản ghi trùng}
+Do lượng dữ liệu thô quá lớn, tập mẫu thí nghiệm được trích xuất và làm sạch theo hai giai đoạn nối tiếp nhau.
+
+Ở giai đoạn thứ nhất, phương pháp lấy mẫu băm chuỗi có gieo mầm ngẫu nhiên được thực hiện trên toàn bộ các tệp dữ liệu thô. Thuật toán quét tuần tự và chọn ra tối đa 20.000 bản ghi phân biệt cho mỗi lớp, hình thành một kho dữ liệu ứng viên gồm 100.000 mẫu.
+
+Ở giai đoạn thứ hai, quy trình đối chiếu vector đặc trưng được tiến hành trên toàn bộ kho ứng viên. Hệ thống thực hiện việc kiểm tra tính nhất quán giữa các vector đặc trưng. Kết quả rà soát đã phát hiện 733 vector số học có giá trị đặc trưng hoàn toàn trùng khớp nhưng lại mang các nhãn lớp xung đột nhau, tương ứng với 1.466 dòng dữ liệu trong kho ứng viên. Toàn bộ các bản ghi xung đột này cùng các bản ghi trùng lặp số học hoàn toàn đều bị loại bỏ triệt để nhằm tránh gây nhiễu cho quá trình học máy.
+
+Kết quả sau xử lý là một tập dữ liệu sạch gồm đúng 50.000 vector đặc trưng số học duy nhất, được phân bổ cân bằng tuyệt đối với 10.000 mẫu cho mỗi lớp. Cách cân bằng này giúp so sánh công bằng khả năng học và giữ kiến thức của các phương pháp trên cùng quy mô mẫu mỗi lớp.
+
+% ==========================================
+% PHẦN 3: GIAO THỨC THỰC NGHIỆM VÀ CHỐNG RÒ RỈ THÔNG TIN
+% ==========================================
+\section{Thiết kế Thực nghiệm và Giao thức Chống Rò rỉ Dữ liệu}
+
+\subsection{Phân chia tập dữ liệu phân tầng}
+Bộ dữ liệu chuẩn 50.000 mẫu được phân chia theo phương pháp phân tầng nhằm đảm bảo tỷ lệ các lớp đồng nhất tuyệt đối giữa các tập con:
+\begin{itemize}
+    \item Tập huấn luyện: Chiếm 70\% dung lượng, tương đương 35.000 mẫu với đúng 7.000 mẫu cho mỗi lớp.
+    \item Tập kiểm định: Chiếm 15\% dung lượng, tương đương 7.500 mẫu với đúng 1.500 mẫu cho mỗi lớp.
+    \item Tập kiểm thử: Chiếm 15\% dung lượng, tương đương 7.500 mẫu với đúng 1.500 mẫu cho mỗi lớp.
+\end{itemize}
+Giá trị mầm ngẫu nhiên dùng để phân chia tập dữ liệu được ấn định là 2026, giúp toàn bộ quy trình có khả năng tái lập độc lập.
+
+\subsection{Nguyên tắc phòng ngừa rò rỉ thông tin}
+Một trong những lỗi phương pháp luận phổ biến trong nghiên cứu học máy là rò rỉ dữ liệu từ tương lai hoặc từ tập kiểm thử vào quá trình huấn luyện. Để bảo đảm tính trung thực tuyệt đối cho kết quả, ba nguyên tắc phòng ngừa nghiêm ngặt đã được thiết lập:
+
+Thứ nhất, việc tính toán giá trị trung vị để điền khuyết và việc ước lượng các tham số chuẩn hóa trung bình và phương sai chỉ được thực hiện trên duy nhất phần dữ liệu huấn luyện của giai đoạn đầu tiên. Sau khi tính toán xong, toàn bộ tham số chuẩn hóa này được cố định hoàn toàn. Tất cả dữ liệu của các giai đoạn sau cùng toàn bộ tập kiểm định và kiểm thử chỉ được áp dụng phép biến đổi dựa trên các tham số đã đóng băng từ giai đoạn đầu. Mô hình hoàn toàn không được nhìn thấy trước phân bố thống kê của các lớp tấn công xuất hiện trong tương lai.
+
+Thứ hai, tập nền phục vụ việc giải thích mô hình bằng SHAP gồm 100 mẫu dữ liệu đại diện cho lưu lượng bình thường và do thám cũng chỉ được trích xuất từ tập huấn luyện của giai đoạn đầu và được giữ cố định xuyên suốt cho mọi giai đoạn và mọi thuật toán so sánh.
+
+Thứ ba, tập kiểm thử luôn được giữ tách biệt hoàn toàn với tập huấn luyện và tập kiểm định, chỉ dùng để đánh giá sau khi mô hình đã chọn xong điểm dừng tối ưu dựa trên Macro-F1 của tập kiểm định. Dù các bản ghi trùng số học đã được loại bỏ trước khi chia, cần lưu ý rằng các dòng lưu lượng thu trong cùng một phiên mạng vẫn có thể mang mối tương quan nhất định giữa các tập.
+
+% ==========================================
+% PHẦN 4: KỊCH BẢN HỌC LIÊN TỤC VÀ KIẾN TRÚC MÔ HÌNH
+% ==========================================
+\section{Kịch bản Học liên tục và Kiến trúc Mô hình}
+
+\subsection{Kịch bản học tăng dần theo lớp}
+Mô hình phải trải qua bốn giai đoạn học tập liên tiếp:
+\begin{table}[H]
+\centering
+\caption{Kịch bản huấn luyện bốn giai đoạn theo luồng xuất hiện của tấn công}
+\label{tab:task_schedule}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Dữ liệu mới xuất hiện} & \textbf{Không gian lớp đánh giá} & \textbf{Mục tiêu thực tế} \\ \midrule
+1 & Bình thường và Do thám & 2 lớp đầu tiên & Thiết lập trạng thái mạng cơ sở \\
+2 & Tấn công DoS & 3 lớp đã gặp & Bổ sung mối đe dọa từ chối dịch vụ \\
+3 & Tấn công DDoS & 4 lớp đã gặp & Bổ sung tấn công quy mô phân tán \\
+4 & Mã độc Mirai & Đầy đủ 5 lớp & Nhận diện mạng máy tính ma botnet \\ \bottomrule
+\end{tabular}}
+\end{table}
+
+Điểm mấu chốt trong kịch bản này là khi chuyển sang giai đoạn mới, luồng dữ liệu mới hoàn toàn không còn sự xuất hiện của lưu lượng bình thường. Tại thời điểm đánh giá, mô hình phải tự mình phân biệt mẫu dữ liệu thuộc về bất kỳ lớp nào trong số các lớp đã học mà không nhận được bất kỳ tín hiệu gợi ý nào về thời điểm hay nguồn gốc của dữ liệu.
+
+\subsection{Kiến trúc mạng nơ-ron nhân tạo}
+Để mô hình có thể vận hành hiệu quả trên các thiết bị mạng biên có năng lực tính toán khiêm tốn, kiến trúc mạng nơ-ron truyền thẳng nhiều tầng gồm hai tầng ẩn. Kích thước các tầng lần lượt là
+\[39 \longrightarrow 128 \longrightarrow 64 \longrightarrow 5.\]
+Hàm kích hoạt phi tuyến ReLU được bố trí sau mỗi tầng ẩn. Tổng số lượng tham số của toàn bộ mạng chỉ là 13.701 tham số, tương đương dung lượng lưu trữ trọng số dạng số thực 32-bit vỏn vẹn 54,8 kilobyte. Trong các giai đoạn mô hình chưa học đủ năm lớp, các nút đầu ra đại diện cho các lớp chưa xuất hiện sẽ được che chắn bằng mặt nạ số học, không cho phép tham gia vào phép tính xác suất và hàm mất mát nhằm tránh tạo ra các cập nhật trọng số sai lệch.
+
+\subsection{Cơ chế tái hiện trải nghiệm}
+Nghiên cứu đối sánh ba cách tiếp cận huấn luyện chính:
+\begin{itemize}
+    \item Học tiếp thuần túy: Mạng nơ-ron được cập nhật tuần tự qua từng giai đoạn chỉ với các mẫu dữ liệu mới của giai đoạn đó. Đây là phương pháp đại diện cho nguy cơ quên thảm khốc cao nhất.
+    \item Tái hiện trải nghiệm: Hệ thống duy trì một bộ nhớ đệm có kích thước giới hạn từ 500 đến 5.000 mẫu. Trong mỗi bước cập nhật trọng số, một nhóm dữ liệu mới được kết hợp cùng một nhóm dữ liệu cũ lấy ngẫu nhiên từ bộ nhớ đệm. Hạn ngạch lưu trữ được phân chia đều cho các lớp đã học. Khi kết thúc một giai đoạn, số lượng mẫu của các lớp cũ trong bộ đệm được giảm bớt bằng cách chọn lọc ngẫu nhiên từ chính các mẫu đang lưu nhằm nhường chỗ cho dữ liệu của lớp mới. Quá trình này tuyệt đối không đọc lại dữ liệu cũ từ ổ đĩa.
+    \item Học tập trung toàn bộ: Mô hình được huấn luyện đồng thời trên toàn bộ 35.000 mẫu của cả năm lớp ngay từ đầu. Joint training là mốc tham chiếu ngoại tuyến có quyền truy cập toàn bộ tập train.
+\end{itemize}
+
+Về thiết lập huấn luyện, tất cả mô hình đều sử dụng bộ tối ưu Adam với tốc độ học 0,001 và kích thước lô tối đa 128 mẫu mới. Từ giai đoạn 2 trở đi, phương pháp tái hiện trải nghiệm ghép thêm tối đa 128 mẫu lấy ngẫu nhiên từ bộ đệm của giai đoạn trước vào mỗi bước cập nhật \cite{experience_replay}. Mỗi giai đoạn chạy tối đa 40 vòng lặp và áp dụng dừng sớm nếu Macro-F1 trên tập kiểm định của các lớp đã gặp không cải thiện sau 6 vòng liên tiếp. Trước khi chuyển sang giai đoạn tiếp theo, trọng số mô hình và trạng thái bộ tối ưu tại thời điểm đạt điểm kiểm định cao nhất sẽ được khôi phục lại.
+
+% ==========================================
+% PHẦN 5: GIẢI THÍCH MÔ HÌNH VỚI SHAP
+% ==========================================
+\section{Phương pháp Giải thích Mô hình với SHAP}
+
+Nhằm làm rõ cơ chế quyết định của mô hình, phương pháp GradientExplainer được sử dụng để xấp xỉ giá trị đóng góp SHAP thông qua thuật toán gradient kỳ vọng \cite{shap_paper,gradient_explainer}. Cách tiếp cận này đo lường mức độ đóng góp của từng đặc trưng trong việc đẩy xác suất dự đoán của lớp mục tiêu lên cao hoặc xuống thấp so với mức tham chiếu trên tập nền.
+
+Công thức tính toán xấp xỉ giá trị đóng góp cho đặc trưng thứ $i$ của mẫu dữ liệu $x$ được biểu diễn như sau:
+\begin{equation}
+\phi_i(x) \approx \frac{1}{K} \sum_{k=1}^K (x_i - x'_{k,i}) \int_0^1 \frac{\partial f_c(z)}{\partial z_i}\bigg|_{z=x'_k+\alpha(x-x'_k)} d\alpha
+\end{equation}
+trong đó $x'_k$ là mẫu thứ $k$ lấy từ tập nền gồm 100 mẫu đại diện của giai đoạn đầu, $f_c$ là hàm dự đoán xác suất đầu ra của mô hình cho lớp $c$, và $\alpha$ là hệ số nội suy chạy từ 0 đến 1 dọc theo đoạn thẳng nối từ mẫu nền tới mẫu cần giải thích.
+
+Quy trình giải thích tập trung vào bốn tình huống an ninh tiêu biểu: khi mô hình nhận diện chính xác lưu lượng bình thường, khi xảy ra cảnh báo nhầm do hiểu sai các đặc trưng giao thức, khi bỏ sót một cuộc tấn công tinh vi, và khi có sự nhầm lẫn giữa hai loại hình tấn công có biểu hiện tương tự nhau.
+
+% ==========================================
+% PHẦN 6: KẾT QUẢ THỰC NGHIỆM VÀ PHÂN TÍCH
+% ==========================================
+\section{Kết quả Thực nghiệm và Thảo luận Chuyên sâu}
+
+Trong thí nghiệm chính, dữ liệu được phân chia cố định theo hạt giống 2026 và các chỉ số tổng hợp tại giai đoạn 4 được tính trung bình qua ba lần khởi tạo huấn luyện độc lập với các hạt giống 42, 43 và 44. Độ lệch chuẩn đi kèm phản ánh mức độ ổn định của quá trình tối ưu và lấy mẫu bộ đệm trên cùng một phép chia dữ liệu.
+
+\subsection{Đánh giá hiệu năng tổng thể và Mức độ suy giảm tri thức}
+
+Bảng \ref{tab:final_comparison} tổng hợp điểm Macro-F1 trên cả năm lớp, tỷ lệ cảnh báo nhầm đối với lưu lượng bình thường và chi phí tính toán. Trong đó, mức độ quên được định nghĩa là độ suy giảm trung bình của tỷ lệ nhận diện đúng trên bốn lớp cũ, tính từ mốc tốt nhất trước giai đoạn 4 cho tới thời điểm kết thúc giai đoạn 4.
+
+\begin{table}[H]
+\centering
+\caption{So sánh hiệu năng tổng thể tại thời điểm kết thúc giai đoạn 4}
+\label{tab:final_comparison}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Bộ đệm} & \textbf{Macro-F1 cuối} & \textbf{Mức độ quên} & \textbf{Cảnh báo nhầm} & \textbf{Thời gian học (s)} & \textbf{ms/mẫu (batch)} \\ \midrule
+Học tiếp thuần túy & 0 & $0,0868 \pm 0,0345$ & $0,8854 \pm 0,0246$ & $100,0\% \pm 0,0\%$ & $3,08 \pm 0,54$ & $0,0016$ \\
+Tái hiện mẫu 500 & 500 & $0,7883 \pm 0,0108$ & $0,1154 \pm 0,0407$ & $21,53\% \pm 0,93\%$ & $4,75 \pm 0,59$ & $0,0015$ \\
+\textbf{Tái hiện mẫu 2.000} & \textbf{2.000} & $\mathbf{0,8067 \pm 0,0019}$ & $\mathbf{0,0558 \pm 0,0283}$ & $\mathbf{19,69\% \pm 1,35\%}$ & $5,21 \pm 0,25$ & $\mathbf{0,0011}$ \\
+Tái hiện mẫu 5.000 & 5.000 & $0,8000 \pm 0,0028$ & $0,0490 \pm 0,0277$ & $19,91\% \pm 0,31\%$ & $5,99 \pm 2,20$ & $0,0011$ \\
+\textit{Học tập trung toàn bộ} & --- & $0,8204 \pm 0,0027$ & --- & $17,07\% \pm 2,14\%$ & $5,19 \pm 0,43$ & $0,0012$ \\ \bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/macro_f1_by_task.png}
+\caption{Diễn biến điểm Macro-F1 qua bốn giai đoạn huấn luyện.}
+\label{fig:macro_f1_task}
+\end{figure}
+
+Qua Bảng \ref{tab:final_comparison} và Hình \ref{fig:macro_f1_task}, hai xu hướng nổi bật được ghi nhận rõ rệt:
+
+Thứ nhất, phương pháp học tiếp thuần túy gần như sụp đổ hoàn toàn về mặt tri thức cũ. Ngay sau khi hoàn tất giai đoạn 4 trên dữ liệu Mirai, điểm Macro-F1 rơi xuống chỉ còn 0,0868, trong khi tỷ lệ nhận diện đúng của các lớp Benign, DoS và DDoS trên tập kiểm thử đều tụt về 0. Điều này kéo tỷ lệ cảnh báo nhầm lên tới 100\% do mô hình đã bị lệch toàn bộ sang lớp tấn công mới nhất.
+
+Thứ hai, phương pháp tái hiện trải nghiệm với bộ đệm 2.000 mẫu đã khắc phục hiệu quả tình trạng trên. Điểm Macro-F1 đạt 0,8067, chỉ còn cách mốc tham chiếu học tập trung toàn bộ dữ liệu 0,0137 điểm, đồng thời giữ mức độ quên trên các lớp cũ ở mức rất thấp là 0,0558.
+
+\subsection{Độ nhạy của dung lượng bộ nhớ đệm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/buffer_sensitivity.png}
+\caption{Tương quan giữa kích thước bộ nhớ đệm và hiệu năng Macro-F1 cuối cùng.}
+\label{fig:buffer_sens}
+\end{figure}
+
+Một phát hiện thực nghiệm hết sức đáng giá được thể hiện ở Hình \ref{fig:buffer_sens}: khi mở rộng bộ nhớ đệm từ 500 mẫu lên 2.000 mẫu, hiệu năng của mô hình tăng trưởng rõ rệt từ 0,7883 lên 0,8067. Tuy nhiên, khi tiếp tục nâng dung lượng bộ đệm lên 5.000 mẫu, điểm Macro-F1 không những không tăng mà còn giảm nhẹ xuống mức 0,8000.
+
+Trong ba kích thước bộ đệm được khảo sát, cấu hình 2.000 mẫu cho điểm Macro-F1 cao nhất, trong khi cấu hình 5.000 mẫu đạt mức độ quên thấp nhất là 0,0490. Lý do của sự bão hòa này nằm ở việc số mẫu tái hiện trong mỗi bước tối ưu vẫn giữ cố định ở mức tối đa 128 mẫu; khi bộ đệm phình to lên 5.000 mẫu, tần suất lặp lại các mẫu ranh giới quan trọng giảm xuống và độ đa dạng cao hơn có thể tạo ra nhiễu gradient cục bộ cho bộ tối ưu Adam.
+
+\subsection{Chi tiết tỷ lệ nhận diện theo từng lớp}
+
+Bảng \ref{tab:class_recall} cung cấp cái nhìn chi tiết về tỷ lệ nhận diện chính xác trên từng nhóm lưu lượng cụ thể sau khi kết thúc toàn bộ quá trình học.
+
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ nhận diện chính xác từng lớp tại giai đoạn 4 (Giá trị trung bình qua ba lần chạy)}
+\label{tab:class_recall}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Bình thường} & \textbf{Do thám} & \textbf{Tấn công DoS} & \textbf{Tấn công DDoS} & \textbf{Mã độc Mirai} \\ \midrule
+Học tiếp thuần túy & $0,0000$ & $0,0567$ & $0,0000$ & $0,0000$ & $\mathbf{1,0000}$ \\
+Tái hiện mẫu 500 & $0,7847$ & $0,7391$ & $0,9316$ & $0,5231$ & $0,9973$ \\
+\textbf{Tái hiện mẫu 2.000} & $\mathbf{0,8031}$ & $\mathbf{0,7747}$ & $\mathbf{0,8669}$ & $\mathbf{0,6096}$ & $\mathbf{0,9951}$ \\
+Tái hiện mẫu 5.000 & $0,8009$ & $0,7724$ & $0,9000$ & $0,5540$ & $0,9967$ \\
+\textit{Học tập trung toàn bộ} & $0,8293$ & $0,7607$ & $0,8631$ & $0,6578$ & $0,9973$ \\ \bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/recall_heatmap_finetune_b0.png}
+    \caption{Diễn biến tỷ lệ nhận diện của Học tiếp thuần túy}
+    \label{fig:heat_ft}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/recall_heatmap_er_b2000.png}
+    \caption{Diễn biến tỷ lệ nhận diện của Tái hiện mẫu 2.000}
+    \label{fig:heat_er2000}
+\end{subfigure}
+\caption{Biểu đồ nhiệt biểu diễn sự thay đổi tỷ lệ nhận diện từng lớp qua các giai đoạn.}
+\label{fig:recall_heatmaps}
+\end{figure}
+
+Sự đối lập giữa hai biểu đồ nhiệt ở Hình \ref{fig:recall_heatmaps} phản ánh chân thực bản chất của hiện tượng quên:
+Đối với phương pháp học tiếp thuần túy ở Hình \ref{fig:heat_ft}, mỗi khi một cột mới sáng lên tương ứng với lớp mới được học thì toàn bộ các cột trước đó đều tối đen lại. Tại giai đoạn cuối, tỷ lệ nhận diện của lưu lượng bình thường, tấn công DoS và DDoS đều rơi về đúng giá trị 0. Ngược lại, ở Hình \ref{fig:heat_er2000}, cấu hình tái hiện mẫu 2.000 giữ cho độ sáng của các cột lưu lượng cũ luôn được duy trì ổn định qua mọi giai đoạn.
+
+\subsection{Phân tích ma trận nhầm lẫn}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/confusion_er_b2000_s42.png}
+\caption{Ma trận nhầm lẫn chi tiết của phương pháp tái hiện mẫu 2.000 trên tập kiểm thử gồm 7.500 mẫu.}
+\label{fig:confusion_matrix}
+\end{figure}
+
+Quan sát ma trận nhầm lẫn tại Hình \ref{fig:confusion_matrix}, ta ghi nhận ba nhóm hành vi đáng chú ý:
+
+Thứ nhất, lưu lượng bình thường và do thám chủ yếu chỉ nhầm lẫn qua lại với nhau. Trong tổng số 1.500 mẫu kiểm thử của mỗi lớp, có 305 mẫu bình thường bị phân loại thành do thám, và 300 mẫu do thám bị đoán thành bình thường. Tuyệt đối không có trường hợp nào hai lớp này bị nhầm lẫn sang các dạng tấn công làm tê liệt dịch vụ hay mã độc. Điều này dễ hiểu vì hoạt động quét cổng mạng thường diễn ra với tần suất gói tin thấp và kích thước gói nhỏ, mang nhiều nét tương đồng với các kết nối hợp lệ thông thường.
+
+Thứ hai, tấn công DoS và DDoS có mức độ nhầm lẫn chéo tương đối lớn. Có 354 mẫu DoS bị nhận diện thành DDoS, và 436 mẫu DDoS bị phân loại thành DoS. Về mặt bản chất mạng, cả hai dạng tấn công này đều sử dụng các kỹ thuật làm tràn ngập băng thông tương tự nhau như tấn công lũ TCP SYN hoặc UDP flood. Các đặc trưng thống kê dạng bảng tĩnh trích xuất từ một luồng đơn lẻ không mang thông tin về sự đa dạng của địa chỉ IP nguồn, dẫn đến việc mô hình khó phân định dứt khoát giữa tấn công xuất phát từ một máy hay nhiều máy.
+
+Thứ ba, mã độc botnet Mirai được phân loại chính xác gần như hoàn hảo với 1.492 trên tổng số 1.500 mẫu đúng, đạt độ chính xác trên 99,5\%. Dấu vết truyền thông điều khiển độc hại của Mirai mang các đặc trưng giao thức rất đặc trưng, giúp mạng nơ-ron dễ dàng tách biệt khỏi các nhóm lưu lượng còn lại.
+
+\subsection{Làm sáng tỏ quyết định mô hình thông qua SHAP}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/shap_same_samples_T1_T4.png}
+\caption{Biến dịch giải thích trên cùng một tập mẫu kiểm tra giữa giai đoạn 1 và giai đoạn 4.}
+\label{fig:shap_drift}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/example_0.png}
+    \caption{Trường hợp lưu lượng bình thường nhận diện đúng}
+    \label{fig:ex_0}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/example_10.png}
+    \caption{Trường hợp cảnh báo nhầm từ bình thường sang do thám}
+    \label{fig:ex_10}
+\end{subfigure}
+\caption{Mức độ đóng góp của các đặc trưng lưu lượng mạng vào quyết định của mô hình.}
+\label{fig:shap_examples}
+\end{figure}
+
+Hình \ref{fig:shap_drift} chỉ ra hiện tượng biến dịch giải thích: cùng một mẫu dữ liệu cũ, mức độ ưu tiên của các đặc trưng mạng có sự dịch chuyển sau khi mô hình học thêm các lớp tấn công mới. Cấu trúc cạnh tranh xác suất đầu ra từ hai lớp ban đầu mở rộng thành năm lớp đã định hình lại các ranh giới suy luận.
+
+Ở cấp độ từng mẫu dữ liệu tại Hình \ref{fig:shap_examples}:
+Đối với một mẫu lưu lượng bình thường được nhận diện chính xác ở Hình \ref{fig:ex_0}, sự hiện diện của đặc trưng mã hóa HTTPS với giá trị đóng góp dương lớn nhất là 0,1579 kết hợp cùng độ dài tiêu đề gói tin chuẩn đã củng cố vững chắc niềm tin của mô hình vào việc dán nhãn an toàn.
+Trái lại, ở trường hợp cảnh báo nhầm tại Hình \ref{fig:ex_10}, đặc trưng HTTPS chỉ mang giá trị gốc 0,2 nhưng lại đóng góp $+0,3949$ vào đầu ra của lớp do thám Recon, kết hợp cùng giá trị ICMP là 0,3 đóng góp thêm $+0,2525$. Những con số này lý giải cụ thể vì sao mạng MLP bị kéo lệch sang dự đoán tấn công khi so sánh với tập nền tham chiếu từ giai đoạn đầu.
+
+\subsection{Chi phí tính toán và Khả năng triển khai thực tế}
+Trên vi xử lý trung tâm thông thường, cấu hình tái hiện với bộ đệm 2.000 mẫu chỉ mất trung bình 5,21 giây để hoàn thành toàn bộ bốn giai đoạn huấn luyện. Thời gian suy luận trung bình trên các vector đặc trưng đã chuẩn bị sẵn đạt 0,0011 ms cho mỗi mẫu khi chạy theo lô 128 mẫu. Tuy nhiên, nếu đánh giá thông lượng đầu cuối trên một thiết bị cổng mạng IoT thực tế, thời gian hệ thống sẽ cần cộng thêm chi phí thu thập gói tin và trích xuất đặc trưng theo thời gian thực.
+
+\subsection{Kiểm tra độ ổn định và Kết hợp mô hình cây ở giai đoạn cuối}
+Để kiểm chứng kết quả không phụ thuộc vào một phép chia dữ liệu may rủi, quy trình thực nghiệm được lặp lại trên ba lần chia phân tầng độc lập mới với các hạt giống 2027, 2028 và 2029, sau khi loại bỏ ba bản ghi DoS bị trùng ở độ chính xác dấu phẩy động 32-bit còn lại 49.997 mẫu. Trên mỗi lần chia, bộ chuẩn hóa đều được huấn luyện lại từ đầu trên tập huấn luyện của giai đoạn 1 và kiểm tra với ba hạt giống huấn luyện. Kết quả cho thấy tính ổn định nhất quán: ở hai lần chia 2027 và 2028, mức độ quên của học tiếp thuần túy lần lượt là 0,8705 và 0,8858, trong khi cấu hình tái hiện 2.000 mẫu giảm mạnh xuống chỉ còn 0,0827 và 0,0577.
+
+Nhằm giải quyết hai điểm yếu còn tồn tại của mạng MLP thuần túy là tỷ lệ cảnh báo nhầm cao và sự nhầm lẫn giữa DoS với DDoS, hai phương án hậu xử lý tận dụng 2.000 mẫu sẵn có trong bộ đệm tại cuối giai đoạn 4 đã được thử nghiệm và so sánh. Phương án thứ nhất áp dụng ngưỡng quyết định trên tập kiểm định để hạn chế báo động nhầm lưu lượng bình thường, đồng thời huấn luyện thêm một mô hình cây tăng cường gradient chuyên phân biệt hai lớp DoS và DDoS từ 800 mẫu trong bộ đệm. Phương án thứ hai huấn luyện một mô hình cây tăng cường gradient cho cả năm lớp trên toàn bộ 2.000 mẫu của bộ đệm, sau đó trộn xác suất dự đoán với mạng MLP theo trọng số tối ưu hóa Macro-F1 trên tập kiểm định. Các chỉ số giải thích SHAP và mức độ quên qua bốn giai đoạn vẫn phản ánh trực tiếp hành vi của mạng MLP.
+
+
+% ==========================================
+\begin{table}[H]
+\centering
+\caption{So sánh các cấu hình xử lý cuối giai đoạn 4 trên các phép chia bổ sung. Số liệu cho cặp hạt giống 2027--2028 là trung bình sáu lượt chạy; số liệu cho hạt giống 2029 là trung bình ba lượt chạy.}
+\label{tab:new_splits}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Seed chia & Cấu hình & Macro-F1 & Recall DDoS (\%) & FAR (\%) \\ \midrule
+2027--2028 & ER-2000 & 0,7981 & 57,42 & 18,58 \\
+2027--2028 & Ngưỡng + cây DoS/DDoS & 0,8091 & 58,26 & 16,37 \\
+2027--2028 & MLP + cây năm lớp & 0,8227 & 65,86 & 18,28 \\
+2029 & ER-2000 & 0,8019 & 57,56 & 20,09 \\
+2029 & Ngưỡng + cây DoS/DDoS & 0,8024 & 54,31 & 17,40 \\
+2029 & MLP + cây năm lớp & 0,8193 & 66,24 & 21,22 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Bảng \ref{tab:new_splits} làm rõ sự đánh đổi giữa hai mục tiêu tối ưu ở cuối quá trình học. Khi ưu tiên giảm cảnh báo nhầm, cấu hình kết hợp ngưỡng quyết định và mô hình cây chuyên biệt DoS/DDoS kéo tỷ lệ báo động giả từ 18,58\% xuống 16,37\% trên cặp phép chia 2027--2028 và từ 20,09\% xuống 17,40\% trên phép chia 2029. Ngược lại, khi đặt trọng tâm vào việc tối đa hóa điểm Macro-F1 chung, mô hình lai giữa MLP và cây năm lớp đã nâng tỷ lệ nhận diện DDoS lên mức 65,86\% và 66,24\%, ngang bằng với mốc học tập trung toàn bộ dữ liệu là 65,78\%. Tuy nhiên, do bước trộn xác suất chỉ tối ưu theo Macro-F1 mà chưa áp dụng lại ngưỡng bảo vệ cho lớp bình thường, tỷ lệ cảnh báo nhầm trên phép chia 2029 đã nhích nhẹ từ 20,09\% lên 21,22\%. Điều này cho thấy việc kết hợp ngưỡng bảo vệ với mô hình phân loại lai sẽ là điểm cân chỉnh quan trọng nếu đưa hệ thống vào vận hành thực tế.
+
+\subsection{Nâng cấp Toàn diện Giai đoạn 2--4: Dữ liệu, Thuật toán CL, XAI và Hiệu chuẩn}
+
+Nhằm nâng cao tính chặt chẽ khoa học và khắc phục các giới hạn của bản cơ sở (Giai đoạn 1), hệ thống đã được mở rộng có kiểm soát theo 3 trụ cột độc lập rồi tích hợp đồng bộ (toàn bộ kết quả mới được lưu riêng, không ghi đè dữ liệu và checkpoint cũ, kiểm chứng bằng bộ 33 unit test).
+
+\paragraph{1. Khắc phục rò rỉ \texttt{float32}, phân tích đặc trưng \texttt{Number} và tiền xử lý (Thành viên 1).}
+Kiểm toán đa tầng phát hiện bản cơ sở 50.000 mẫu tuy không trùng ở \texttt{float64} nhưng phát sinh 3 dòng DoS trùng nhau ở \texttt{float32} (trong đó 1 vector cắt ngang \texttt{train} $\leftrightarrow$ \texttt{test}). Quy trình mới khử trùng \texttt{float32} trước chia tập còn 49.997 mẫu sạch (0 chồng lấn) kèm cơ chế \texttt{fail-fast}. Phân tích EDA chuyên sâu xác minh đặc trưng \texttt{Number} (số gói gom trong cửa sổ thống kê của CIC-IoT2023) có trung vị bằng 10 ở Benign/Recon và 100 ở DoS/DDoS/Mirai; khi chuẩn hóa bằng \texttt{StandardScaler} fit trên Train T1 ($\mu = 9{,}9981$, $\sigma = 0{,}0945$), giá trị này vọt lên \textbf{952,69} và đạt ROC-AUC đơn biến \textbf{0,9997} khi tách T1 với T2--T4 (Hình \ref{fig:number_dist}), tạo nguy cơ học đường tắt (\textit{shortcut learning}) lấn át tín hiệu tách DoS/DDoS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/number_feature_distribution.png}
+\caption{Xác minh sự bùng nổ thang đo của đặc trưng \texttt{Number} ($z_{\max} = 952{,}69$) dưới \texttt{StandardScaler} fit trên Train T1.}
+\label{fig:number_dist}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Đối chứng các phương pháp tiền xử lý và Ablation \texttt{Number} (cố định MLP + ER-2000, 3 seed, split 2026 và xác nhận độc lập trên split 2029).}
+\label{tab:m1_preproc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cấu hình dữ liệu (49.997 mẫu sạch) & Dim & Test F1 (2026) & Forgetting & FAR (\%) & Recall DDoS (\%) & Xác nhận 2029 \\ \midrule
+\texttt{v2\_clean\_standard} (đối chứng sạch) & 39 & 0,8032 $\pm$ 0,0029 & 0,0433 & 19,78 & 59,13 & 0,7987 $\pm$ 0,0056 \\
+\texttt{v2\_robust} (\texttt{RobustScaler}) & 39 & \textbf{0,8234 $\pm$ 0,0080} & 0,0687 & \textbf{18,91} & 67,42 & --- \\
+\texttt{v2\_standard\_clip10} (clip $[-10,10]$) & 39 & 0,8195 $\pm$ 0,0036 & 0,0967 & 21,42 & 68,02 & --- \\
+\texttt{v2\_no\_number\_standard} (bỏ \texttt{Number}) & 38 & 0,8210 $\pm$ 0,0030 & 0,0957 & 23,02 & 66,82 & 0,8142 $\pm$ 0,0077 \\
+\texttt{v2\_no\_number\_corr95} (chọn theo Val) & 29 & 0,8164 $\pm$ 0,0036 & 0,0960 & 19,31 & \textbf{67,73} & \textbf{0,8151 $\pm$ 0,0049} \\
+\texttt{v2\_pca95} (PCA 95\% trên T1) & 21 & 0,7989 $\pm$ 0,0033 & 0,0141 & 20,64 & 49,84 & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Bảng \ref{tab:m1_preproc} khẳng định việc chế ngự bùng nổ thang đo bằng \texttt{RobustScaler} hoặc loại bỏ \texttt{Number} kết hợp lọc tương quan $|r_{T1}| > 0{,}95$ (còn 29 đặc trưng) đều tăng Macro-F1 thêm 1,3--2,0 điểm phần trăm và nâng Recall DDoS từ 59,1\% lên $\sim$67--68\% (xác nhận nhất quán trên phép chia độc lập 2029), tuy đánh đổi tăng nhẹ mức quên do không còn đường tắt 10--100. Ngược lại, PCA làm giảm Recall DDoS xuống 49,84\% và phát sinh 6 chồng lấn \texttt{float32} chéo tập. Ngoài ra, khi đánh giá trên kịch bản mất cân bằng thực tế (80\% Benign / 20\% Attack trên split 2029), với FAR $\sim$20\%, Attack Precision nhị phân chỉ đạt 52,4--54,2\%.
+
+\paragraph{2. Đối chứng 7 thuật toán CL, 6 chiến lược Buffer, 4 thứ tự Task và Kiến trúc (Thành viên 2).}
+Trên cùng MLP 13.701 tham số, các phương pháp không dùng replay gồm \textbf{EWC} ($\lambda=100$, 160,6 KB) \cite{ewc_paper} và \textbf{LwF} ($T=2, \lambda=1$, 107,0 KB) \cite{lwf_paper} đều thất bại trong kịch bản CIL không Task-ID (Macro-F1 chỉ đạt 0,1351 và 0,0729; BWT $-0{,}8984$ và $-0{,}9320$). Trong nhóm replay (Hình \ref{fig:cl_methods_m2}), \textbf{ER-2000 + KD} giảm quên thấp nhất (Forgetting 0,0509; BWT $-0{,}0582$), trong khi \textbf{DER++-2000} ($\alpha=0{,}2, \beta=1{,}0$, 422,7 KB) \cite{derpp_paper} đạt Macro-F1 cao nhất trên bản gốc (0,8098 $\pm$ 0,0022; FAR 18,58\%) và đặc biệt ở mức siêu gọn \textbf{DER++-500} (chỉ \textbf{145,8 KB} tổng bộ nhớ) vẫn đạt Macro-F1 0,7971 với mức quên 0,0653 (giảm gần một nửa so với ER-500 là 0,1154). Trong 6 chiến lược chọn mẫu buffer, \texttt{random\_balanced} (0,8029) và \texttt{reservoir} (0,8007; quên thấp nhất 0,0477) ổn định nhất, còn \texttt{uncertainty} kém nhất (0,7274). Trên 4 thứ tự task A/B/C/D (Hình \ref{fig:task_orders_m2}), DER++ vượt trội rõ rệt so với ER ở thứ tự khó B (\textit{Mirai} đầu tiên: 0,8032 so với 0,7325) và C (\textit{Benign+DoS} ở T1: 0,7664 so với 0,7337). Các kiến trúc lớn hơn (\texttt{DeepMLP} 52.613 tham số, \texttt{ResMLP} 73.093 tham số) làm tăng gấp đôi mức quên và không vượt hiệu quả tài nguyên của MLP gốc.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/cl_methods_by_task.png}
+    \caption{So sánh 7 thuật toán CL qua T1--T4}
+    \label{fig:cl_methods_m2}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_orders_comparison.png}
+    \caption{Độ nhạy trên 4 thứ tự Task A/B/C/D}
+    \label{fig:task_orders_m2}
+\end{subfigure}
+\caption{Hiệu năng các thuật toán Continual Learning và độ ổn định theo thứ tự lớp trên CIC-IoT2023 (3 seed).}
+\label{fig:m2_overview}
+\end{figure}
+
+\paragraph{3. Tích hợp Giai đoạn 3, Hiệu chuẩn Xác suất, XAI Fidelity và Benchmarking (Thành viên 3).}
+Bảng \ref{tab:stage3_eval} tổng hợp kết quả đánh giá hợp nhất (gồm cả BWT \cite{bwt_gem}, AIA, PR-AUC, Temperature Scaling và ngưỡng cảnh báo chọn trên tập kiểm định) trên các mô hình đại diện của Giai đoạn 1--3.
+
+\begin{table}[H]
+\centering
+\caption{Đánh giá toàn diện các mô hình Pareto chính thức sau bàn giao (3 seed, xác minh từ checkpoint): phân loại, IDS, CL (BWT/AIA), hiệu chuẩn xác suất (ECE) và ngưỡng cảnh báo chọn trên validation.}
+\label{tab:stage3_eval}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Mô hình (Buffer 2.000 / 500) & Macro-F1 & PR-AUC & BWT & AIA & ECE (trước$\rightarrow$sau) & FAR (trước$\rightarrow$sau) & ADR sau (\%) \\ \midrule
+\texttt{v1\_frozen\_er2000} (39f, đối chứng v1) & 0,8067 $\pm$ 0,0019 & 0,9921 & $-0{,}0602$ & 0,8114 & 0,0395$\rightarrow$0,0352 & 19,69\%$\rightarrow$16,49\% & 93,37 \\
+\texttt{v2\_robust + DER++} ($\alpha{=}0{,}5, \beta{=}1{,}5$, 39f) & \textbf{0,8269 $\pm$ 0,0044} & \textbf{0,9930} & $-0{,}0775$ & \textbf{0,8225} & 0,0219$\rightarrow$\textbf{0,0190} & 18,82\%$\rightarrow$\textbf{15,91\%} & 93,81 \\
+\texttt{v2\_robust + ER Class-Balanced} (Val \#1, 39f) & 0,8237 $\pm$ 0,0053 & 0,9921 & \textbf{$-0{,}0584$} & 0,8214 & 0,0477$\rightarrow$0,0265 & 20,64\%$\rightarrow$17,56\% & 93,82 \\
+\texttt{v2\_robust + ER+KD} ($\lambda{=}0{,}5$, 39f) & 0,8257 $\pm$ 0,0034 & 0,9927 & $-0{,}0952$ & 0,8187 & 0,0274$\rightarrow$0,0266 & 18,84\%$\rightarrow$16,27\% & 93,78 \\
+\texttt{v2\_robust + DER++-500} (IoT Edge, 145,8 KB) & 0,8107 $\pm$ 0,0052 & 0,9918 & $-0{,}1166$ & 0,8114 & 0,0439$\rightarrow$0,0191 & 22,69\%$\rightarrow$19,82\% & 93,97 \\
+\texttt{v2\_no\_number\_corr95 + ER-CB} (Confirm 2029, 29f) & 0,8155 $\pm$ 0,0007 & 0,9914 & $-0{,}0558$ & 0,8195 & 0,0315$\rightarrow$0,0208 & 22,24\%$\rightarrow$18,89\% & \textbf{94,18} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Khi tích hợp dữ liệu v2 sạch với DER++-2000, cấu hình \texttt{v2\_robust + DER++} đạt Macro-F1 \textbf{0,8242 $\pm$ 0,0020} (vượt cả mốc Joint v1 0,8204; kiểm định cặp so với \texttt{er2000\_v1}: $p = 0{,}0028$, Cohen's $d = 10{,}96$), đồng thời Temperature Scaling kết hợp ngưỡng cảnh báo validation hạ FAR xuống 16,67\% mà vẫn giữ Macro-F1 ở mức 0,8231. Trên phương diện XAI (Hình \ref{fig:drift_traj}), việc đối chiếu giữa đầu ra Softmax và Raw Logit qua T1$\rightarrow$T4 chỉ ra một phát hiện quan trọng: \texttt{EWC} có độ tương đồng SHAP Cosine rất cao (0,9890 ở raw logit) nhưng độ nhất quán dự đoán chỉ 0,1500 và BWT $-0{,}8984$, khẳng định \textbf{SHAP drift thấp không đồng nghĩa không quên} nếu không đối chiếu với Recall/BWT. Đánh giá Permutation Importance xác nhận trên bản 39 đặc trưng, riêng \texttt{Number} chiếm mức sụt giảm Macro-F1 tới 0,3303 (gấp 3,5 lần đặc trưng thứ hai), trong khi bản 29 đặc trưng chuyển sang dựa vào đặc trưng giao thức thực (\texttt{Tot sum}, \texttt{Protocol Type}, \texttt{UDP}, \texttt{HTTPS}, \texttt{Header\_Length}, cờ TCP) với độ trung thực loại bỏ Top-3 đặc trưng đạt $+0{,}153$ đến $+0{,}187$ so với loại ngẫu nhiên và độ tương đồng Expected Gradients vs Integrated Gradients \cite{ig_paper} đạt 0,9680.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/explanation_drift_trajectory.png}
+\caption{Diễn biến Explanation Drift (Cosine Similarity so với T1, lớp Benign) qua T1$\rightarrow$T4 trên cả đầu ra xác suất Softmax và Raw Logit.}
+\label{fig:drift_traj}
+\end{figure}
+
+Về hiệu năng hệ thống (đo độc lập bằng \texttt{psutil}), độ trễ suy luận đơn mẫu thực sự (\texttt{batch=1}) chỉ đạt 0,023--0,025 ms, thông lượng lô 128 mẫu đạt $\sim$2 triệu mẫu/giây và tính SHAP Expected Gradients tốn 0,50--0,61 ms/mẫu; tuy nhiên tiền xử lý đơn mẫu qua pandas DataFrame tiêu tốn 3,7--5,8 ms ($\sim$150 lần chậm hơn suy luận MLP), chỉ ra nút thắt cần tối ưu bằng NumPy/C++ khi triển khai thực tế. Toàn bộ kết quả, kiểm toán rò rỉ, giải thích SHAP cục bộ và suy luận CSV ngoại tuyến đã được tích hợp vào một ứng dụng Streamlit Dashboard 8 trang (\texttt{dashboard/app.py}) kiểm tra động \texttt{dataset\_id} và schema đặc trưng.
+
+% PHẦN 7: CÁC HẠN CHẾ CỦA ĐỀ TÀI
+% ==========================================
+\section{Các Hạn chế của Đề tài}
+
+Để bảo đảm tính khách quan khoa học, nghiên cứu thẳng thắn thừa nhận các giới hạn còn tồn tại:
+\begin{enumerate}
+    \item Dù kết hợp hiệu chuẩn nhiệt độ và ngưỡng cảnh báo trên validation đã hạ tỷ lệ báo động nhầm từ 19,69\% xuống còn 15,33\%--16,67\%, mức này vẫn tương đương 1.533--1.667 cảnh báo nhầm trên 10.000 lưu lượng bình thường (và khiến Attack Precision tụt xuống $\sim$53--54\% ở kịch bản mất cân bằng 80/20), chưa đạt ngưỡng vận hành SOC thực tế ($< 1\%$).
+    \item Sự nhầm lẫn giữa tấn công từ chối dịch vụ đơn nguồn (DoS) và phân tán (DDoS) vẫn còn đáng kể (Recall DDoS tối đa $\sim$68,4\%) do đặc trưng thống kê luồng đơn lẻ thiếu thông tin phân tán địa chỉ máy gửi.
+    \item Thiếu dữ liệu gốc và siêu dữ liệu phiên mạng: các mô-đun lấy mẫu phân tầng nhãn con (\textit{Hierarchical Sampling}) và chia tập theo phiên/thời gian (\textit{Group/Time-based Split}) đã được cài đặt, kiểm thử đơn vị và đóng gói CLI (\texttt{src/sampling.py}, \texttt{scripts/run\_hierarchical\_and\_group\_split.py}), nhưng chưa thể chạy thực nghiệm trên CIC-IoT2023 thật do kho lưu trữ hiện tại không chứa 299 file CSV gốc, tệp provenance theo từng dòng và cột \texttt{session\_id}/\texttt{device\_id}/\texttt{timestamp}.
+    \item Hệ thống và Dashboard mới dừng ở mô phỏng ngoại tuyến trên bảng CSV (tiền xử lý pandas tốn 3,7--5,8 ms/mẫu), chưa ghép nối bắt gói tin mạng thời gian thực và chưa đánh giá phát hiện lớp tấn công hoàn toàn chưa biết (\textit{open-set / zero-day}).
+\end{enumerate}
+
+% ==========================================
+% PHẦN 8: HƯỚNG PHÁT TRIỂN TƯƠNG LAI
+% ==========================================
+\section{Hướng phát triển Tương lai}
+
+Dựa trên các kết quả đã kiểm chứng và các hạn chế còn lại, bốn hướng phát triển tiếp theo được xác định:
+\begin{enumerate}
+    \item Thực thi quy trình \textit{Hierarchical Sampling} và \textit{Group/Time-based Split} đã cài đặt sẵn ngay khi trích xuất lại từ PCAP gốc của CIC-IoT2023 có đầy đủ mã phiên/thiết bị và dấu thời gian, nhằm kiểm chứng độ tổng quát hóa chéo thiết bị.
+    \item Kết hợp mô hình lai (MLP + cây phân loại trên buffer) với hiệu chuẩn xác suất, ngưỡng bảo vệ đa tầng và phát hiện bất thường (\textit{open-set detection}) để kéo FAR xuống dưới 1\% trong môi trường lưu lượng mất cân bằng cao.
+    \item Bổ sung mạng nơ-ron đồ thị (GNN) hoặc đặc trưng cửa sổ đa luồng để nắm bắt cấu trúc phân tán nguồn gửi, cải thiện ranh giới phân biệt DoS và DDoS.
+    \item Chuyển đổi bước tiền xử lý sang NumPy/C++ và biên dịch mô hình MLP/DER++-500 (tổng bộ nhớ chỉ 145,8 KB) sang ONNX/TensorRT để triển khai đo đạc thực tế trên thiết bị biên nhúng (Raspberry Pi / Jetson Nano).
+\end{enumerate}
+
+% ==========================================
+% PHẦN 9: KẾT LUẬN
+% ==========================================
+\section{Kết luận}
+
+Nghiên cứu đã xây dựng, kiểm chứng và nâng cấp toàn diện quy trình học liên tục có khả năng giải thích cho hệ thống phát hiện xâm nhập mạng IoT trên tập dữ liệu CIC-IoT2023 qua 4 giai đoạn có kiểm soát. Ở cấp độ dữ liệu, việc khử trùng ở độ chính xác \texttt{float32}, phát hiện đường tắt của đặc trưng \texttt{Number} ($z_{\max} = 952{,}69$, Permutation Importance 0,3303) và chuyển sang \texttt{RobustScaler} hoặc tập 29 đặc trưng sạch giúp nâng mạnh hiệu năng nhận diện DDoS và tính trung thực giải thích. Ở cấp độ thuật toán, đối chứng 7 phương pháp CL cho thấy các kỹ thuật không replay (EWC, LwF) thất bại trong CIL không Task-ID, trong khi \textbf{DER++} kết hợp dữ liệu v2 sạch đạt Macro-F1 \textbf{0,8242 $\pm$ 0,0020} (vượt cả mốc Joint ban đầu), giữ ổn định trên cả 4 thứ tự task A/B/C/D và chỉ cần 145,8 KB bộ nhớ ở cấu hình DER++-500 cho thiết bị IoT. Ở cấp độ đánh giá và XAI, hệ thống đã bổ sung đầy đủ chỉ số BWT/AIA, hiệu chuẩn Temperature Scaling (ECE giảm còn 0,0118--0,0192), ngưỡng cảnh báo validation (hạ FAR xuống 15,33\%--16,67\%), định lượng Explanation Drift T1$\rightarrow$T4 trên cả Softmax lẫn Raw Logit, đánh giá độ trung thực Top-$k$ và tích hợp hoàn chỉnh vào Streamlit Dashboard 8 trang sẵn sàng phục vụ minh họa và kiểm định.
+
+% ==========================================
+% TÀI LIỆU THAM KHẢO
+% ==========================================
+\begin{thebibliography}{99}
+
+\bibitem{ciciot2023}
+Neto, E. C. P., et al. (2023). ``CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment.'' \textit{Sensors}, 23(13), 5941.
+
+\bibitem{continual_survey}
+Masana, M., et al. (2022). ``Class-incremental learning: survey and performance evaluation on image classification.'' \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 45(5), 5515-5533.
+
+\bibitem{experience_replay}
+Chaudhry, A., et al. (2019). ``Continual Learning with Tiny Episodic Memories.'' \textit{arXiv preprint arXiv:1902.10486}.
+
+\bibitem{ewc_paper}
+Kirkpatrick, J., et al. (2017). ``Overcoming catastrophic forgetting in neural networks.'' \textit{Proceedings of the National Academy of Sciences (PNAS)}, 114(13), 3521-3526.
+
+\bibitem{lwf_paper}
+Li, Z., \& Hoiem, D. (2017). ``Learning without Forgetting.'' \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 40(12), 2935-2947.
+
+\bibitem{derpp_paper}
+Buzzega, P., Boschini, M., Porrello, A., Abati, D., \& Calderara, S. (2020). ``Dark Experience for General Continual Learning: a Strong, Simple Baseline.'' \textit{Advances in Neural Information Processing Systems (NeurIPS 2020)}, 33, 15920-15930.
+
+\bibitem{bwt_gem}
+Lopez-Paz, D., \& Ranzato, M. (2017). ``Gradient Episodic Memory for Continual Learning.'' \textit{Advances in Neural Information Processing Systems (NeurIPS 2017)}, 30.
+
+\bibitem{shap_paper}
+Lundberg, S. M., \& Lee, S. I. (2017). ``A unified approach to interpreting model predictions.'' \textit{Advances in Neural Information Processing Systems (NeurIPS 2017)}, 30, 4765-4774.
+
+\bibitem{ig_paper}
+Sundararajan, M., Taly, A., \& Yan, Q. (2017). ``Axiomatic Attribution for Deep Networks.'' \textit{Proceedings of the 34th International Conference on Machine Learning (ICML 2017)}, 3319-3328.
+
+\bibitem{gradient_explainer}
+SHAP Documentation. ``GradientExplainer (Expected Gradients).'' \url{https://shap.readthedocs.io/en/latest/generated/shap.GradientExplainer.html}.
+
+\end{thebibliography}
+
+\end{document}
