@@ -35,8 +35,27 @@ explainablelot/data/ready/
 # Intermediate Experiment Runs, Temporary Datasets & SQLite Caches
 *.sqlite
 *.sqlite3
+explainablelot/artifacts/smoke_*/
+explainablelot/artifacts/improvements_real/
+explainablelot/artifacts/robustness_*/
 explainablelot/artifacts/member1_data_upgrade_v1/experiments/datasets/
 explainablelot/artifacts/member1_data_upgrade_v1/experiments/runs_*/
+explainablelot/artifacts/member2_cl_upgrade_v1/
+
+# Keep only the 4 official Pareto s42 checkpoints in member2_handover_v2_final
+explainablelot/artifacts/member2_handover_v2_final/stageA_dev2026_benchmark/*
+!explainablelot/artifacts/member2_handover_v2_final/stageA_dev2026_benchmark/v2_robust_derpp500_iot_s42/
+explainablelot/artifacts/member2_handover_v2_final/stageB_forgetting_opt/*
+!explainablelot/artifacts/member2_handover_v2_final/stageB_forgetting_opt/v2_robust_derpp_a05_b15_s42/
+!explainablelot/artifacts/member2_handover_v2_final/stageB_forgetting_opt/v2_robust_er_class_balanced_s42/
+explainablelot/artifacts/member2_handover_v2_final/stageC_val_protocol/
+explainablelot/artifacts/member2_handover_v2_final/stageD_confirm2029/*
+!explainablelot/artifacts/member2_handover_v2_final/stageD_confirm2029/v2_no_number_corr95_c2029_val_selected_s42/
+
+# Keep only the frozen v1 comparison bundle (er_b2000_s42 + processed) used by Dashboard
+explainablelot/artifacts/real_20261114_170843_824653/deliverables/
+explainablelot/artifacts/real_20261114_170843_824653/runs/*
+!explainablelot/artifacts/real_20261114_170843_824653/runs/er_b2000_s42/
 
 # LaTeX Auxiliary Files
 *.aux
