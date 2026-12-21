@@ -1,0 +1,41 @@
+{
+  "experiment_id": "v2_robust_er2000_strict_s42",
+  "dataset_id": "bd83bed1c3275f71f1a6847843c45b15ee9afba1be5af78b130ee479059b332b",
+  "dataset_version": "v2.0_official_handover",
+  "dataset_config": "v2_robust",
+  "split_seed": 2026,
+  "split_role": "dev",
+  "source_code_version": "80f7fa1",
+  "model_architecture": "mlp",
+  "hidden": [
+    128,
+    64
+  ],
+  "training_seed": 42,
+  "task_order": [
+    [
+      0,
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ]
+  ],
+  "val_mode": "strict_buffer",
+  "method": "er",
+  "replay_strategy": "random_balanced",
+  "buffer_capacity": 2000,
+  "hyperparameters": {},
+  "checkpoint_paths": [
+    "T1.pt",
+    "T2.pt",
+    "T3.pt",
+    "T4.pt"
+  ]
+}

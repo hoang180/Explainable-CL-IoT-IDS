@@ -1,0 +1,77 @@
+{
+  "er2000_v1": {
+    "total_benign": 1500,
+    "false_alarms_by_predicted_attack": {
+      "Recon": 317,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    },
+    "missed_attacks_by_true_class": {
+      "Recon": 295,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    }
+  },
+  "er_kd_v1": {
+    "total_benign": 1500,
+    "false_alarms_by_predicted_attack": {
+      "Recon": 271,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    },
+    "missed_attacks_by_true_class": {
+      "Recon": 342,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    }
+  },
+  "derpp_v1": {
+    "total_benign": 1500,
+    "false_alarms_by_predicted_attack": {
+      "Recon": 278,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    },
+    "missed_attacks_by_true_class": {
+      "Recon": 323,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    }
+  },
+  "v2_robust_derpp": {
+    "total_benign": 1500,
+    "false_alarms_by_predicted_attack": {
+      "Recon": 272,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    },
+    "missed_attacks_by_true_class": {
+      "Recon": 350,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    }
+  },
+  "v2_no_number_corr95_derpp": {
+    "total_benign": 1500,
+    "false_alarms_by_predicted_attack": {
+      "Recon": 339,
+      "DoS": 0,
+      "DDoS": 1,
+      "Mirai": 0
+    },
+    "missed_attacks_by_true_class": {
+      "Recon": 295,
+      "DoS": 0,
+      "DDoS": 0,
+      "Mirai": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "evaluations": 51,
+  "explanation_sets": 4,
+  "valid_word_documents": 1,
+  "checks": [
+    "split disjointness",
+    "fixed train-T1 background",
+    "test support",
+    "F1/FAR reconstructed from confusion matrices",
+    "buffer membership/no old data reload",
+    "identical T1 across methods",
+    "finite SHAP",
+    "probability sums",
+    "Word XML and image relationships"
+  ]
+}

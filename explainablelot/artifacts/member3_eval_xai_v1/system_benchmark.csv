@@ -1,0 +1,5 @@
+model,num_params,checkpoint_kb,total_memory_kb,process_rss_mb,prep_single_ms,inference_single_ms,batch128_throughput_samples_per_s,shap_eg_single_ms
+er2000_v1,13701,56.77,373.83,441.9,4.9829,0.0232,1837562.4,0.61
+derpp_v1,13701,56.77,422.66,441.9,5.8103,0.0253,2102824.8,0.51
+v2_robust_derpp,13701,56.77,422.66,441.9,4.9635,0.0246,1994631.6,0.51
+v2_no_number_corr95_derpp,12421,51.65,339.54,441.9,3.7445,0.0253,2054747.8,0.5

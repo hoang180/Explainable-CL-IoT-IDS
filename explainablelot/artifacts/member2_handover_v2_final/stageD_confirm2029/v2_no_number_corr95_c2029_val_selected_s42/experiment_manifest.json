@@ -1,0 +1,41 @@
+{
+  "experiment_id": "v2_no_number_corr95_c2029_val_selected_s42",
+  "dataset_id": "e78f793555356d9791b44fb1806308f27f237ddf00e5ef029d3c5ef97912e46e",
+  "dataset_version": "v2.0_official_handover",
+  "dataset_config": "v2_no_number_corr95",
+  "split_seed": 2029,
+  "split_role": "confirm",
+  "source_code_version": "80f7fa1",
+  "model_architecture": "mlp",
+  "hidden": [
+    128,
+    64
+  ],
+  "training_seed": 42,
+  "task_order": [
+    [
+      0,
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ]
+  ],
+  "val_mode": "all_seen",
+  "method": "er_class_balanced",
+  "replay_strategy": "random_balanced",
+  "buffer_capacity": 2000,
+  "hyperparameters": {},
+  "checkpoint_paths": [
+    "T1.pt",
+    "T2.pt",
+    "T3.pt",
+    "T4.pt"
+  ]
+}

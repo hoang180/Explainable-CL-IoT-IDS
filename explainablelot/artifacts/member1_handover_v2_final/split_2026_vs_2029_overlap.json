@@ -1,0 +1,11 @@
+{
+  "note": "Split 2026 (development) and Split 2029 (confirmation) are stratified resamples of the SAME 49,997-row CIC-IoT2023 pool and are NOT statistically independent datasets.",
+  "total_clean_pool": 49997,
+  "dev2026_train_vs_confirm2029_train": 24502,
+  "dev2026_train_vs_confirm2029_val": 5229,
+  "dev2026_train_vs_confirm2029_test": 5266,
+  "dev2026_val_vs_confirm2029_test": 1113,
+  "dev2026_test_vs_confirm2029_test": 1121,
+  "dev2026_test_size": 7500,
+  "confirm2029_test_size": 7500
+}

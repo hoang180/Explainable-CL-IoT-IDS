@@ -1,0 +1,410 @@
+{
+  "dataset_id": "630b0d597aa5307b170f7a092f5623ea0d251427465a196459c79a9efe3363ea",
+  "dataset_version": "v2.0_official_handover",
+  "config_name": "v2_clean_standard",
+  "split_role": "dev",
+  "split_seed": 2026,
+  "synthetic": false,
+  "source_dataset_id": "7042ad2d69c0494efd283e9aaeeae49a6835e6cf5d3ca65d3ba1e3eeeed4df11",
+  "n_samples": 49997,
+  "sample_ids_sha256": "f78ae26deb6bb327715e35a58fbbf02eaa5a466016d0e54bb97da885f0dd62de",
+  "sample_ids_manifest": "split_manifest.csv",
+  "split_counts": {
+    "train": [
+      7000,
+      7000,
+      6997,
+      7000,
+      7000
+    ],
+    "val": [
+      1500,
+      1500,
+      1500,
+      1500,
+      1500
+    ],
+    "test": [
+      1500,
+      1500,
+      1500,
+      1500,
+      1500
+    ]
+  },
+  "class_names": [
+    "Benign",
+    "Recon",
+    "DoS",
+    "DDoS",
+    "Mirai"
+  ],
+  "class_mapping": {
+    "0": "Benign",
+    "1": "Recon",
+    "2": "DoS",
+    "3": "DDoS",
+    "4": "Mirai"
+  },
+  "compatible_task_orders": {
+    "A_default": [
+      [
+        0,
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ]
+    ],
+    "B_mirai_first": [
+      [
+        0,
+        1
+      ],
+      [
+        4
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "C_dos_in_t1": [
+      [
+        0,
+        2
+      ],
+      [
+        1
+      ],
+      [
+        4
+      ],
+      [
+        3
+      ]
+    ],
+    "D_ddos_in_t1": [
+      [
+        0,
+        3
+      ],
+      [
+        4
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ]
+  },
+  "input_features": [
+    "Header_Length",
+    "Protocol Type",
+    "Time_To_Live",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IGMP",
+    "IPv",
+    "LLC",
+    "Tot sum",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "IAT",
+    "Number",
+    "Variance"
+  ],
+  "features": [
+    "Header_Length",
+    "Protocol Type",
+    "Time_To_Live",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IGMP",
+    "IPv",
+    "LLC",
+    "Tot sum",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "IAT",
+    "Number",
+    "Variance"
+  ],
+  "output_features": [
+    "Header_Length",
+    "Protocol Type",
+    "Time_To_Live",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IGMP",
+    "IPv",
+    "LLC",
+    "Tot sum",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "IAT",
+    "Number",
+    "Variance"
+  ],
+  "output_dim": 39,
+  "preprocessing_configuration": {
+    "method": "standard",
+    "fit_scope": "train_T1_only",
+    "dropped_explicit": [],
+    "dropped_high_corr_t1": [],
+    "corr_threshold": null
+  },
+  "background_ids": [
+    "clean.csv:1773",
+    "clean.csv:3497",
+    "clean.csv:3211",
+    "clean.csv:3717",
+    "clean.csv:8239",
+    "clean.csv:4744",
+    "clean.csv:5146",
+    "clean.csv:8998",
+    "clean.csv:2517",
+    "clean.csv:5656",
+    "clean.csv:1493",
+    "clean.csv:9827",
+    "clean.csv:8211",
+    "clean.csv:9547",
+    "clean.csv:8602",
+    "clean.csv:292",
+    "clean.csv:7657",
+    "clean.csv:7551",
+    "clean.csv:5960",
+    "clean.csv:2764",
+    "clean.csv:1209",
+    "clean.csv:7343",
+    "clean.csv:7612",
+    "clean.csv:537",
+    "clean.csv:6408",
+    "clean.csv:4523",
+    "clean.csv:5637",
+    "clean.csv:2210",
+    "clean.csv:1139",
+    "clean.csv:526",
+    "clean.csv:7201",
+    "clean.csv:2749",
+    "clean.csv:9783",
+    "clean.csv:3111",
+    "clean.csv:4969",
+    "clean.csv:6763",
+    "clean.csv:7475",
+    "clean.csv:872",
+    "clean.csv:9531",
+    "clean.csv:9879",
+    "clean.csv:3531",
+    "clean.csv:9902",
+    "clean.csv:6149",
+    "clean.csv:4708",
+    "clean.csv:185",
+    "clean.csv:6238",
+    "clean.csv:5953",
+    "clean.csv:1656",
+    "clean.csv:2638",
+    "clean.csv:3697",
+    "clean.csv:18714",
+    "clean.csv:13189",
+    "clean.csv:13903",
+    "clean.csv:18042",
+    "clean.csv:17381",
+    "clean.csv:16798",
+    "clean.csv:12478",
+    "clean.csv:10626",
+    "clean.csv:11803",
+    "clean.csv:14866",
+    "clean.csv:15419",
+    "clean.csv:10874",
+    "clean.csv:16688",
+    "clean.csv:19522",
+    "clean.csv:17802",
+    "clean.csv:17896",
+    "clean.csv:15639",
+    "clean.csv:15876",
+    "clean.csv:17403",
+    "clean.csv:10528",
+    "clean.csv:18525",
+    "clean.csv:17468",
+    "clean.csv:16147",
+    "clean.csv:18260",
+    "clean.csv:14340",
+    "clean.csv:16277",
+    "clean.csv:17580",
+    "clean.csv:19727",
+    "clean.csv:12994",
+    "clean.csv:11230",
+    "clean.csv:10311",
+    "clean.csv:16763",
+    "clean.csv:16051",
+    "clean.csv:18413",
+    "clean.csv:18073",
+    "clean.csv:19768",
+    "clean.csv:12688",
+    "clean.csv:18755",
+    "clean.csv:19899",
+    "clean.csv:15040",
+    "clean.csv:10687",
+    "clean.csv:17620",
+    "clean.csv:19801",
+    "clean.csv:19758",
+    "clean.csv:11510",
+    "clean.csv:19669",
+    "clean.csv:17895",
+    "clean.csv:12371",
+    "clean.csv:12440",
+    "clean.csv:13569"
+  ],
+  "leakage_audit_passed": true,
+  "leakage_audit": {
+    "index_partition": {
+      "train_val_index_overlap": 0,
+      "train_test_index_overlap": 0,
+      "val_test_index_overlap": 0
+    },
+    "raw_float64_duplicates": {
+      "dtype": "float64",
+      "total_rows": 49997,
+      "unique_vectors": 49997,
+      "duplicate_groups": 0,
+      "same_class_redundant_rows": 0,
+      "conflicting_groups": 0,
+      "conflicting_rows": 0,
+      "redundant_rows_by_class": {}
+    },
+    "raw_float32_duplicates": {
+      "dtype": "float32",
+      "total_rows": 49997,
+      "unique_vectors": 49997,
+      "duplicate_groups": 0,
+      "same_class_redundant_rows": 0,
+      "conflicting_groups": 0,
+      "conflicting_rows": 0,
+      "redundant_rows_by_class": {}
+    },
+    "transformed_float32_duplicates": {
+      "dtype": "float32",
+      "total_rows": 49997,
+      "unique_vectors": 49997,
+      "duplicate_groups": 0,
+      "same_class_redundant_rows": 0,
+      "conflicting_groups": 0,
+      "conflicting_rows": 0,
+      "redundant_rows_by_class": {}
+    },
+    "raw_float64_cross_split": {
+      "dtype": "float64",
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0,
+      "total_cross_split": 0
+    },
+    "raw_float32_cross_split": {
+      "dtype": "float32",
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0,
+      "total_cross_split": 0
+    },
+    "transformed_float32_cross_split": {
+      "dtype": "float32",
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0,
+      "total_cross_split": 0
+    },
+    "background_audit": {
+      "in_train_only": true,
+      "t1_classes_only": true
+    },
+    "violations": [],
+    "passed": true
+  },
+  "excluded_configs_note": "PCA95 excluded from official handover due to 6 post-projection float32 cross-split overlaps."
+}

@@ -1,0 +1,64 @@
+{
+  "index_partition": {
+    "train_val_index_overlap": 0,
+    "train_test_index_overlap": 0,
+    "val_test_index_overlap": 0
+  },
+  "raw_float64_duplicates": {
+    "dtype": "float64",
+    "total_rows": 49997,
+    "unique_vectors": 49997,
+    "duplicate_groups": 0,
+    "same_class_redundant_rows": 0,
+    "conflicting_groups": 0,
+    "conflicting_rows": 0,
+    "redundant_rows_by_class": {}
+  },
+  "raw_float32_duplicates": {
+    "dtype": "float32",
+    "total_rows": 49997,
+    "unique_vectors": 49997,
+    "duplicate_groups": 0,
+    "same_class_redundant_rows": 0,
+    "conflicting_groups": 0,
+    "conflicting_rows": 0,
+    "redundant_rows_by_class": {}
+  },
+  "transformed_float32_duplicates": {
+    "dtype": "float32",
+    "total_rows": 49997,
+    "unique_vectors": 49997,
+    "duplicate_groups": 0,
+    "same_class_redundant_rows": 0,
+    "conflicting_groups": 0,
+    "conflicting_rows": 0,
+    "redundant_rows_by_class": {}
+  },
+  "raw_float64_cross_split": {
+    "dtype": "float64",
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0,
+    "total_cross_split": 0
+  },
+  "raw_float32_cross_split": {
+    "dtype": "float32",
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0,
+    "total_cross_split": 0
+  },
+  "transformed_float32_cross_split": {
+    "dtype": "float32",
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0,
+    "total_cross_split": 0
+  },
+  "background_audit": {
+    "in_train_only": true,
+    "t1_classes_only": true
+  },
+  "violations": [],
+  "passed": true
+}
