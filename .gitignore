@@ -1,7 +1,14 @@
 # OS & Editor
 .DS_Store
+Thumbs.db
+desktop.ini
 .idea/
 .vscode/
+*.swp
+*.swo
+*.tmp
+*.bak
+*~
 
 # Python & Virtual Environments
 __pycache__/
@@ -10,6 +17,9 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
 
 # Sensitive / Local Configs
 *.local.json
@@ -22,9 +32,17 @@ explainablelot/data/downloads/
 explainablelot/data/candidates/
 explainablelot/data/ready/
 
+# Intermediate Experiment Runs, Temporary Datasets & SQLite Caches
+*.sqlite
+*.sqlite3
+explainablelot/artifacts/member1_data_upgrade_v1/experiments/datasets/
+explainablelot/artifacts/member1_data_upgrade_v1/experiments/runs_*/
+
 # LaTeX Auxiliary Files
 *.aux
 *.log
 *.out
 *.toc
 *.synctex.gz
+*.fdb_latexmk
+*.fls
