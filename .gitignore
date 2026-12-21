@@ -68,9 +68,12 @@ explainablelot/artifacts/real_20261114_170843_824653/runs/*
 
 # Local Reports, Slides & Group Planning Docs (keep local only)
 CHIA_VIEC_NHOM.md
+CHANGELOG.md
+INTEGRATION_GUIDE.md
 Report.pdf
 Report_v2.pdf
 ke_hoach_de_tai/
 explainablelot/report/
 explainablelot/HUONG_DAN_CAI_TU_DONG.md
 explainablelot/VALIDATION.md
+explainablelot/artifacts/**/*.md
