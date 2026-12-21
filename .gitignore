@@ -28,3 +28,12 @@ explainablelot/data/ready/
 *.out
 *.toc
 *.synctex.gz
+
+# Local Reports, Slides & Group Planning Docs (keep local only)
+CHIA_VIEC_NHOM.md
+Report.pdf
+ke_hoach_de_tai/
+explainablelot/report/
+explainablelot/artifacts/*/deliverables/
+explainablelot/HUONG_DAN_CAI_TU_DONG.md
+explainablelot/VALIDATION.md
