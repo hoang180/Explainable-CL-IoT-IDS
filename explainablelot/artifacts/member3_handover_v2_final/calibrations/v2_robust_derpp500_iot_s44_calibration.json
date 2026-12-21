@@ -1,0 +1,28 @@
+{
+  "model_identifier": "v2_robust_derpp500_iot",
+  "training_seed": 44,
+  "dataset_id": "bd83bed1c3275f71f1a6847843c45b15ee9afba1be5af78b130ee479059b332b",
+  "dataset_dir": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_robust_s2026",
+  "checkpoint_path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member2_handover_v2_final\\stageA_dev2026_benchmark\\v2_robust_derpp500_iot_s44\\T4.pt",
+  "checkpoint_sha256": "24de585f02ce50ff31e4da756bfbfc2525c9c9b0f84637cbe738c775d326f3ea",
+  "temperature": 1.3213739727906446,
+  "alert_threshold": 0.55,
+  "validation_protocol": "all_seen_validation_split",
+  "selection_criteria": "Temperature minimizes validation NLL; alert_threshold minimizes validation FAR with max_adr_drop <= 0.01.",
+  "test_metrics_before": {
+    "ece": 0.05008115065496551,
+    "brier": 0.2642188374341055,
+    "macro_f1": 0.8146680467520806,
+    "far_benign": 0.17733333333333334,
+    "fnr_attack": 0.060333333333333336,
+    "adr": 0.9396666666666667
+  },
+  "test_metrics_after": {
+    "ece": 0.022484084983296137,
+    "brier": 0.2587326294402061,
+    "macro_f1": 0.8125522347693034,
+    "far_benign": 0.166,
+    "fnr_attack": 0.06566666666666666,
+    "adr": 0.9343333333333333
+  }
+}

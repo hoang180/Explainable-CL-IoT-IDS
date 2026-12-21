@@ -1,0 +1,48 @@
+{
+  "caveat": "Training seeds n=3 on same split (small sample); splits 2026/2027/2028/2029 resample from same 50k source pool so splits are NOT strictly independent.",
+  "paired_tests": {
+    "derpp_v1_vs_er2000_v1_macro_f1": {
+      "n_pairs": 3,
+      "mean_a": 0.8097733692063818,
+      "mean_b": 0.8028790887900831,
+      "mean_diff_a_minus_b": 0.006894280416298693,
+      "std_diff": 0.0024697717748393706,
+      "cohens_d": 2.7914645743925406,
+      "paired_t_stat": 4.834958470376512,
+      "paired_p_value": 0.04021464413671927,
+      "bootstrap_95ci_low": 0.004158615666014498,
+      "bootstrap_95ci_high": 0.008959878081730155
+    },
+    "v2_robust_derpp_vs_er2000_v1_macro_f1": {
+      "n_pairs": 3,
+      "mean_a": 0.8241954154587026,
+      "mean_b": 0.8028790887900831,
+      "mean_diff_a_minus_b": 0.021316326668619563,
+      "std_diff": 0.0019448717086360788,
+      "cohens_d": 10.96027392139326,
+      "paired_t_stat": 18.9837512967253,
+      "paired_p_value": 0.0027633307659260258,
+      "bootstrap_95ci_low": 0.019083212945885664,
+      "bootstrap_95ci_high": 0.022638864813253168
+    },
+    "v2_no_number_corr95_derpp_vs_er2000_v1_macro_f1": {
+      "n_pairs": 3,
+      "mean_a": 0.8180099195640732,
+      "mean_b": 0.8028790887900831,
+      "mean_diff_a_minus_b": 0.015130830773989986,
+      "std_diff": 0.004341106248584814,
+      "cohens_d": 3.485478103403386,
+      "paired_t_stat": 6.037025163763474,
+      "paired_p_value": 0.026358104428900082,
+      "bootstrap_95ci_low": 0.010125401217755958,
+      "bootstrap_95ci_high": 0.017866911530103446
+    }
+  },
+  "variance_sources_macro_f1_std": {
+    "training_seed_std_er2000": 0.0007103949353875372,
+    "training_seed_std_derpp": 0.0021903065789151822,
+    "across_4_task_orders_std_er": 0.04079463706545456,
+    "across_4_task_orders_std_derpp": 0.01967328235489354,
+    "across_11_preprocessing_configs_std": 0.009023303026516858
+  }
+}

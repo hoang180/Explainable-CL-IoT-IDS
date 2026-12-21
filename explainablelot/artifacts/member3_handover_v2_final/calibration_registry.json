@@ -1,0 +1,10 @@
+{
+  "v1_frozen_er2000": "member3_handover_v2_final\\calibrations\\v1_frozen_er2000_s42_calibration.json",
+  "v2_robust_derpp_a05_b15": "member3_handover_v2_final\\calibrations\\v2_robust_derpp_a05_b15_s42_calibration.json",
+  "v2_robust_er_class_balanced": "member3_handover_v2_final\\calibrations\\v2_robust_er_class_balanced_s42_calibration.json",
+  "v2_robust_erkd2000": "member3_handover_v2_final\\calibrations\\v2_robust_erkd2000_s42_calibration.json",
+  "v2_robust_derpp500_iot": "member3_handover_v2_final\\calibrations\\v2_robust_derpp500_iot_s42_calibration.json",
+  "v2_robust_c2029_val_selected": "member3_handover_v2_final\\calibrations\\v2_robust_c2029_val_selected_s42_calibration.json",
+  "v2_robust_c2029_erkd2000": "member3_handover_v2_final\\calibrations\\v2_robust_c2029_erkd2000_s42_calibration.json",
+  "v2_no_number_corr95_c2029_val_selected": "member3_handover_v2_final\\calibrations\\v2_no_number_corr95_c2029_val_selected_s42_calibration.json"
+}

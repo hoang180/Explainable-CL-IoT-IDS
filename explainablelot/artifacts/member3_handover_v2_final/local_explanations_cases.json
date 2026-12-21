@@ -1,0 +1,356 @@
+{
+  "v2_robust_derpp_a05_b15": {
+    "benign_correct": {
+      "sample_id": "clean.csv:3022",
+      "true_class": "Benign",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.0315309806333105,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.14280098676681519
+        },
+        {
+          "feature": "Header_Length",
+          "contribution": 0.10694440454244614
+        },
+        {
+          "feature": "HTTPS",
+          "contribution": 0.07746201753616333
+        },
+        {
+          "feature": "Rate",
+          "contribution": -0.06445936113595963
+        },
+        {
+          "feature": "Tot sum",
+          "contribution": -0.04462920501828194
+        }
+      ]
+    },
+    "attack_correct": {
+      "sample_id": "clean.csv:19782",
+      "true_class": "Recon",
+      "predicted_class": "Recon",
+      "calibrated_attack_prob": 0.6405971318900727,
+      "explained_class": "Recon",
+      "top5_contributions": [
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.09857127815485
+        },
+        {
+          "feature": "ack_count",
+          "contribution": 0.09007489681243896
+        },
+        {
+          "feature": "ack_flag_number",
+          "contribution": 0.08588564395904541
+        },
+        {
+          "feature": "Std",
+          "contribution": -0.0811622142791748
+        },
+        {
+          "feature": "HTTP",
+          "contribution": 0.0753810852766037
+        }
+      ]
+    },
+    "false_alarm": {
+      "sample_id": "clean.csv:4049",
+      "true_class": "Benign",
+      "predicted_class": "Recon",
+      "calibrated_attack_prob": 0.7873133493871263,
+      "explained_class": "Recon",
+      "top5_contributions": [
+        {
+          "feature": "Rate",
+          "contribution": -0.06712447851896286
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": -0.02690235525369644
+        },
+        {
+          "feature": "syn_flag_number",
+          "contribution": -0.024747658520936966
+        },
+        {
+          "feature": "syn_count",
+          "contribution": -0.02059437334537506
+        },
+        {
+          "feature": "Time_To_Live",
+          "contribution": 0.017357153818011284
+        }
+      ]
+    },
+    "missed_attack": {
+      "sample_id": "clean.csv:15646",
+      "true_class": "Recon",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.5028384372245236,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "Variance",
+          "contribution": 0.32648926973342896
+        },
+        {
+          "feature": "Std",
+          "contribution": -0.21253007650375366
+        },
+        {
+          "feature": "HTTPS",
+          "contribution": -0.14704743027687073
+        },
+        {
+          "feature": "Tot sum",
+          "contribution": 0.11424140632152557
+        },
+        {
+          "feature": "syn_count",
+          "contribution": -0.058417465537786484
+        }
+      ]
+    }
+  },
+  "v2_robust_er_class_balanced": {
+    "benign_correct": {
+      "sample_id": "clean.csv:3022",
+      "true_class": "Benign",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.009945174786995192,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.13181829452514648
+        },
+        {
+          "feature": "Time_To_Live",
+          "contribution": 0.1006191298365593
+        },
+        {
+          "feature": "Header_Length",
+          "contribution": 0.08784492313861847
+        },
+        {
+          "feature": "Rate",
+          "contribution": -0.07917959988117218
+        },
+        {
+          "feature": "TCP",
+          "contribution": 0.07338397949934006
+        }
+      ]
+    },
+    "attack_correct": {
+      "sample_id": "clean.csv:19782",
+      "true_class": "Recon",
+      "predicted_class": "Recon",
+      "calibrated_attack_prob": 0.5680667467260838,
+      "explained_class": "Recon",
+      "top5_contributions": [
+        {
+          "feature": "ack_flag_number",
+          "contribution": 0.15172147750854492
+        },
+        {
+          "feature": "Std",
+          "contribution": -0.11876979470252991
+        },
+        {
+          "feature": "UDP",
+          "contribution": -0.11431226134300232
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.08799339085817337
+        },
+        {
+          "feature": "HTTP",
+          "contribution": 0.0826164111495018
+        }
+      ]
+    },
+    "false_alarm": {
+      "sample_id": "clean.csv:4049",
+      "true_class": "Benign",
+      "predicted_class": "Recon",
+      "calibrated_attack_prob": 0.921220989283915,
+      "explained_class": "Recon",
+      "top5_contributions": [
+        {
+          "feature": "Rate",
+          "contribution": 0.117156483232975
+        },
+        {
+          "feature": "Time_To_Live",
+          "contribution": 0.04427773505449295
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": -0.03065323457121849
+        },
+        {
+          "feature": "syn_flag_number",
+          "contribution": -0.023597581312060356
+        },
+        {
+          "feature": "Protocol Type",
+          "contribution": -0.018060607835650444
+        }
+      ]
+    },
+    "missed_attack": {
+      "sample_id": "clean.csv:19639",
+      "true_class": "Recon",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.5297186414028113,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "Header_Length",
+          "contribution": -0.13659189641475677
+        },
+        {
+          "feature": "Max",
+          "contribution": -0.0944465920329094
+        },
+        {
+          "feature": "HTTPS",
+          "contribution": -0.07994285970926285
+        },
+        {
+          "feature": "IAT",
+          "contribution": 0.0696043074131012
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": -0.060372963547706604
+        }
+      ]
+    }
+  },
+  "v2_no_number_corr95_c2029_val_selected": {
+    "benign_correct": {
+      "sample_id": "clean.csv:6669",
+      "true_class": "Benign",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.21473769667831744,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "Rate",
+          "contribution": -0.18392342329025269
+        },
+        {
+          "feature": "Header_Length",
+          "contribution": 0.17688263952732086
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.16906236112117767
+        },
+        {
+          "feature": "syn_flag_number",
+          "contribution": 0.09582692384719849
+        },
+        {
+          "feature": "HTTPS",
+          "contribution": -0.06263884156942368
+        }
+      ]
+    },
+    "attack_correct": {
+      "sample_id": "clean.csv:49599",
+      "true_class": "Mirai",
+      "predicted_class": "Mirai",
+      "calibrated_attack_prob": 0.9999986937897424,
+      "explained_class": "Mirai",
+      "top5_contributions": [
+        {
+          "feature": "Tot sum",
+          "contribution": 0.3406406342983246
+        },
+        {
+          "feature": "Protocol Type",
+          "contribution": 0.3399238586425781
+        },
+        {
+          "feature": "Header_Length",
+          "contribution": 0.05560693144798279
+        },
+        {
+          "feature": "Min",
+          "contribution": 0.038260318338871
+        },
+        {
+          "feature": "TCP",
+          "contribution": 0.035502269864082336
+        }
+      ]
+    },
+    "false_alarm": {
+      "sample_id": "clean.csv:9305",
+      "true_class": "Benign",
+      "predicted_class": "Recon",
+      "calibrated_attack_prob": 0.7763235695637152,
+      "explained_class": "Recon",
+      "top5_contributions": [
+        {
+          "feature": "HTTPS",
+          "contribution": 0.23359431326389313
+        },
+        {
+          "feature": "syn_flag_number",
+          "contribution": 0.1771233230829239
+        },
+        {
+          "feature": "Max",
+          "contribution": -0.10559774190187454
+        },
+        {
+          "feature": "ack_flag_number",
+          "contribution": -0.10022278130054474
+        },
+        {
+          "feature": "Tot sum",
+          "contribution": 0.08355732262134552
+        }
+      ]
+    },
+    "missed_attack": {
+      "sample_id": "clean.csv:17942",
+      "true_class": "Recon",
+      "predicted_class": "Benign",
+      "calibrated_attack_prob": 0.05150050049621102,
+      "explained_class": "Benign",
+      "top5_contributions": [
+        {
+          "feature": "Variance",
+          "contribution": 0.31700146198272705
+        },
+        {
+          "feature": "Max",
+          "contribution": -0.13775452971458435
+        },
+        {
+          "feature": "psh_flag_number",
+          "contribution": 0.11277507990598679
+        },
+        {
+          "feature": "Header_Length",
+          "contribution": 0.1102987676858902
+        },
+        {
+          "feature": "HTTPS",
+          "contribution": -0.10732767730951309
+        }
+      ]
+    }
+  }
+}

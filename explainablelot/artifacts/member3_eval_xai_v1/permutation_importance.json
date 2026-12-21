@@ -1,0 +1,112 @@
+{
+  "derpp_v1_39f": {
+    "base_test_macro_f1": 0.8120178351571106,
+    "top10_permutation_features": [
+      {
+        "feature": "Number",
+        "importance_mean": 0.33027046890732625,
+        "importance_std": 0.009079092278714179
+      },
+      {
+        "feature": "Tot sum",
+        "importance_mean": 0.09502395657008422,
+        "importance_std": 0.0015058919722583525
+      },
+      {
+        "feature": "HTTPS",
+        "importance_mean": 0.05991048797206474,
+        "importance_std": 0.00170580541742963
+      },
+      {
+        "feature": "ICMP",
+        "importance_mean": 0.05929758513199387,
+        "importance_std": 0.0008480926092395115
+      },
+      {
+        "feature": "Protocol Type",
+        "importance_mean": 0.04890479217855903,
+        "importance_std": 0.001753558055443849
+      },
+      {
+        "feature": "syn_count",
+        "importance_mean": 0.04411210383202239,
+        "importance_std": 0.0027258230259599035
+      },
+      {
+        "feature": "fin_count",
+        "importance_mean": 0.03315243644432897,
+        "importance_std": 0.001192683560940441
+      },
+      {
+        "feature": "Time_To_Live",
+        "importance_mean": 0.030852021948824453,
+        "importance_std": 0.0012961639004674627
+      },
+      {
+        "feature": "syn_flag_number",
+        "importance_mean": 0.025505467365677787,
+        "importance_std": 0.0003974684388392176
+      },
+      {
+        "feature": "ack_count",
+        "importance_mean": 0.021572466164674713,
+        "importance_std": 0.0013354622476974796
+      }
+    ]
+  },
+  "v2_no_number_corr95_derpp_29f": {
+    "base_test_macro_f1": 0.8209248686054839,
+    "top10_permutation_features": [
+      {
+        "feature": "Tot sum",
+        "importance_mean": 0.2674520736330583,
+        "importance_std": 0.0070838164934577015
+      },
+      {
+        "feature": "Protocol Type",
+        "importance_mean": 0.17638853875941687,
+        "importance_std": 0.004745016184584844
+      },
+      {
+        "feature": "UDP",
+        "importance_mean": 0.08315270798453751,
+        "importance_std": 0.0026446765148059846
+      },
+      {
+        "feature": "HTTPS",
+        "importance_mean": 0.07106237516623796,
+        "importance_std": 0.0038444921722811266
+      },
+      {
+        "feature": "Header_Length",
+        "importance_mean": 0.06909913699940469,
+        "importance_std": 0.0011279800060007982
+      },
+      {
+        "feature": "psh_flag_number",
+        "importance_mean": 0.04991966574375636,
+        "importance_std": 0.003932492448603012
+      },
+      {
+        "feature": "fin_flag_number",
+        "importance_mean": 0.0427408831874988,
+        "importance_std": 0.0016905068257164588
+      },
+      {
+        "feature": "syn_flag_number",
+        "importance_mean": 0.03814437845268045,
+        "importance_std": 0.0029350845675725065
+      },
+      {
+        "feature": "TCP",
+        "importance_mean": 0.025872805624563806,
+        "importance_std": 0.0025214400290461876
+      },
+      {
+        "feature": "ack_flag_number",
+        "importance_mean": 0.021678718753185017,
+        "importance_std": 0.0003886580242761066
+      }
+    ]
+  }
+}

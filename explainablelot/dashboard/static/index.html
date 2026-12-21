@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora IDS — Explainable Continual Learning Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #f3f5fa;
+    --card: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 100%);
+    --card-border: rgba(255, 255, 255, 0.85);
+    --text: #0f172a;
+    --muted: #64748b;
+    --indigo: #4f46e5;
+    --violet: #7c3aed;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+    --glass-sidebar: linear-gradient(165deg, rgba(64, 84, 146, 0.72) 0%, rgba(34, 44, 82, 0.82) 52%, rgba(18, 25, 48, 0.88) 100%);
+    --spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Soft, calm Ambient Aurora Mesh behind Liquid Glass */
+  .aurora-bg {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(115px); opacity: 0.24;
+    animation: floatOrb 22s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 520px; height: 520px; top: -150px; left: -100px; background: radial-gradient(circle, #a5b4fc, #818cf8 55%, transparent); }
+  .orb-2 { width: 460px; height: 460px; top: 8%; right: -110px; background: radial-gradient(circle, #e9d5ff, #c084fc 55%, transparent); animation-delay: -5s; animation-duration: 24s; }
+  .orb-3 { width: 500px; height: 500px; bottom: -160px; left: 34%; background: radial-gradient(circle, #bae6fd, #99f6e4 55%, transparent); animation-delay: -10s; animation-duration: 26s; }
+  @keyframes floatOrb {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    50%  { transform: translate(45px, -30px) scale(1.08); }
+    100% { transform: translate(-35px, 40px) scale(0.96); }
+  }
+
+  .app-shell {
+    position: relative; z-index: 1;
+    display: flex;
+    gap: 22px;
+    padding: 18px 22px;
+    min-height: 100vh;
+  }
+
+  /* === TRUE LIQUID GLASS SIDEBAR V10 === */
+  .sidebar {
+    width: 270px;
+    flex-shrink: 0;
+    background: var(--glass-sidebar);
+    backdrop-filter: blur(36px) saturate(200%);
+    -webkit-backdrop-filter: blur(36px) saturate(200%);
+    border-radius: 34px;
+    border: 1.5px solid rgba(255, 255, 255, 0.34);
+    box-shadow:
+      0 28px 65px rgba(15, 23, 42, 0.28),
+      0 6px 20px rgba(79, 70, 229, 0.18),
+      inset 0 2px 2px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 6px rgba(15, 23, 42, 0.35);
+    padding: 20px 14px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 18px;
+    height: calc(100vh - 36px);
+    transition: width 0.38s var(--spring), padding 0.32s ease, box-shadow 0.3s ease;
+    z-index: 20;
+    overflow: hidden;
+  }
+  .sidebar::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 20%), rgba(255,255,255,0.22), transparent 65%);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .sidebar:hover::before { opacity: 1; }
+  .sidebar.collapsed { width: 78px; padding: 20px 12px; align-items: center; }
+  .sidebar.collapsed .hide-col { display: none !important; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 12px; width: 48px; height: 48px; border-radius: 16px; }
+  .sidebar.collapsed .brand-row { justify-content: center; }
+  .sidebar.collapsed .toggle-btn { position: static; margin-top: 10px; }
+
+  .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 16px; }
+  .brand-left { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 38px; height: 38px; border-radius: 14px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    box-shadow: 0 8px 22px rgba(96, 165, 250, 0.55), inset 0 1px 2px rgba(255,255,255,0.7);
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+
+  .toggle-btn {
+    width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16); color: #fff; cursor: pointer;
+    display: grid; place-items: center; transition: transform 0.28s var(--spring), background 0.2s;
+  }
+  .toggle-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.12); }
+
+  .model-select-box {
+    margin: 4px 4px 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    border-radius: 16px;
+    padding: 8px 10px;
+  }
+  .model-select-box label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.72); margin-bottom: 5px; font-weight: 600; }
+  .model-select-box select {
+    width: 100%; background: rgba(15, 23, 42, 0.58); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 6px 8px; font-size: 11.5px; font-family: inherit; outline: none; cursor: pointer;
+  }
+
+  .nav-group { display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 13px; border-radius: 16px;
+    color: rgba(255, 255, 255, 0.84); font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: transform 0.28s var(--spring), background 0.22s ease, box-shadow 0.25s ease;
+    border: 1px solid transparent; background: transparent; text-align: left; width: 100%; font-family: inherit;
+  }
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.2); color: #fff;
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateX(5px) scale(1.02);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22), inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(241,245,255,0.88));
+    color: #1e1b4b; font-weight: 700;
+    border-color: rgba(255,255,255,0.9);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32), inset 0 1px 2px #fff;
+    transform: scale(1.02);
+  }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2); color: #fff;
+  }
+  .nav-item.active .nav-badge { background: #ede9fe; color: #5b21b6; }
+
+  .sidebar-dots {
+    margin: 12px 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.16);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .dot-row { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: rgba(255,255,255,0.85); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot.green { background: #34d399; box-shadow: 0 0 10px #34d399; }
+  .dot.amber { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+  .dot.pink  { background: #f472b6; box-shadow: 0 0 10px #f472b6; }
+
+  .profile-pill {
+    margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px;
+    border-radius: 18px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    transition: transform 0.28s var(--spring), background 0.2s;
+  }
+  .profile-pill:hover { transform: translateY(-3px); background: rgba(255,255,255,0.22); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
+  }
+
+  /* === MAIN BENTO WORKSPACE V15 (LIQUID GLASS + 3D LIFT) === */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .topbar-title h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .topbar-title p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .topbar-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.62); backdrop-filter: blur(20px) saturate(180%);
+    border: 1.5px solid rgba(255,255,255,0.85); font-size: 12px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(79,70,229,0.08), inset 0 1px 1px #fff;
+    transition: transform 0.28s var(--spring), box-shadow 0.28s ease;
+  }
+  .status-pill:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px rgba(79,70,229,0.16); }
+  .status-pill .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+
+  /* Hero Gradient Glass Card */
+  .hero-card {
+    background: linear-gradient(125deg, rgba(30,27,75,0.88) 0%, rgba(55,48,163,0.85) 52%, rgba(124,58,237,0.82) 100%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1.5px solid rgba(255,255,255,0.32);
+    border-radius: 28px; padding: 26px 30px; color: #fff;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    box-shadow: 0 22px 50px rgba(55, 48, 163, 0.28), inset 0 1.5px 2px rgba(255,255,255,0.35);
+    transition: transform 0.35s var(--spring), box-shadow 0.35s ease;
+  }
+  .hero-card:hover {
+    transform: translateY(-5px) scale(1.006);
+    box-shadow: 0 32px 65px rgba(55, 48, 163, 0.36), inset 0 2px 3px rgba(255,255,255,0.45);
+  }
+  .hero-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 75%) var(--my, 20%), rgba(255,255,255,0.22), transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .hero-card:hover::before { opacity: 1; }
+  .hero-card::after {
+    content: ""; position: absolute; right: -40px; top: -60px; width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(244,114,182,0.42), transparent 65%);
+    pointer-events: none;
+  }
+  .hero-card h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+  .hero-card p { font-size: 13.5px; color: rgba(255,255,255,0.85); max-width: 640px; line-height: 1.5; }
+  .hero-actions { display: flex; gap: 10px; z-index: 1; }
+  .btn-primary {
+    background: rgba(255,255,255,0.95); color: #312e81; border: 1px solid #fff; border-radius: 15px; padding: 11px 18px;
+    font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); transition: transform 0.28s var(--spring), box-shadow 0.25s; font-family: inherit;
+  }
+  .btn-primary:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 18px 34px rgba(15, 23, 42, 0.3); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.34);
+    backdrop-filter: blur(16px); border-radius: 15px; padding: 11px 16px; font-weight: 600; font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; transition: transform 0.28s var(--spring), background 0.2s; font-family: inherit;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.28); transform: translateY(-4px) scale(1.03); }
+
+  /* Bento Grid & Liquid Glass Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .bento-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+  .bento-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .bento-2, .bento-equal { grid-template-columns: 1fr; } }
+
+  .card {
+    position: relative; overflow: hidden;
+    background: var(--card);
+    backdrop-filter: blur(30px) saturate(185%);
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    border: 1.5px solid var(--card-border);
+    border-radius: 26px; padding: 20px 22px;
+    box-shadow:
+      0 10px 30px rgba(79, 70, 229, 0.06),
+      0 2px 8px rgba(15, 23, 42, 0.04),
+      inset 0 2px 2px rgba(255, 255, 255, 0.92),
+      inset 0 -1px 2px rgba(99, 102, 241, 0.08);
+    transition: transform 0.34s var(--spring), box-shadow 0.34s ease, border-color 0.28s ease;
+    will-change: transform;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.72), rgba(129, 140, 248, 0.08) 45%, transparent 72%);
+    opacity: 0; transition: opacity 0.32s ease;
+  }
+  .card:hover {
+    transform: translateY(-7px) scale(1.014);
+    border-color: rgba(255, 255, 255, 0.98);
+    box-shadow:
+      0 26px 56px rgba(79, 70, 229, 0.16),
+      0 10px 24px rgba(15, 23, 42, 0.08),
+      inset 0 2px 3px #ffffff,
+      inset 0 -2px 6px rgba(99, 102, 241, 0.12);
+  }
+  .card:hover::before { opacity: 1; }
+  .kpi-grid .card:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-9px) scale(1.028);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .card-title { font-size: 14.5px; font-weight: 700; color: #1e293b; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .kpi-icon {
+    width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+  }
+  .kpi-icon.indigo { background: #eef2ff; color: #4f46e5; }
+  .kpi-icon.emerald { background: #ecfdf5; color: #059669; }
+  .kpi-icon.amber { background: #fffbeb; color: #d97706; }
+  .kpi-icon.violet { background: #f5f3ff; color: #7c3aed; }
+  .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .delta-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px;
+  }
+  .delta-pill.up { background: #d1fae5; color: #047857; }
+  .delta-pill.down { background: #ffe4e6; color: #be123c; }
+  .delta-pill.neutral { background: #e0e7ff; color: #3730a3; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid #eef0f7; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { background: #f8fafc; color: #475569; font-weight: 700; text-align: left; padding: 11px 13px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+  td { padding: 10px 13px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  tr:hover td { background: #f8faff; }
+  tr.clickable { cursor: pointer; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge.alert { background: #ffe4e6; color: #be123c; }
+  .badge.safe { background: #d1fae5; color: #047857; }
+  .badge.info { background: #e0e7ff; color: #3730a3; }
+
+  /* Page transition */
+  .page { display: none; flex-direction: column; gap: 18px; animation: fadeUp 0.28s ease; }
+  .page.active { display: flex; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Controls */
+  .control-bar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: #fff; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--card-border);
+  }
+  .slider-wrap { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; }
+  input[type="range"] { accent-color: var(--indigo); cursor: pointer; width: 180px; }
+  .btn-indigo {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: none;
+    border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 12.5px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit;
+    box-shadow: 0 8px 20px rgba(79,70,229,0.28); transition: all 0.2s;
+  }
+  .btn-indigo:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-outline {
+    background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 9px 14px; font-weight: 600; font-size: 12.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; font-family: inherit; text-decoration: none;
+  }
+  .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+  /* Confusion Matrix Grid */
+  .cm-grid { display: grid; grid-template-columns: 78px repeat(5, 1fr); gap: 6px; font-size: 12px; }
+  .cm-cell {
+    border-radius: 12px; padding: 12px 6px; text-align: center; font-weight: 700;
+    transition: transform 0.15s;
+  }
+  .cm-cell:hover { transform: scale(1.04); }
+  .cm-hdr { text-align: center; font-weight: 700; color: var(--muted); padding: 6px; font-size: 11px; }
+
+  .case-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .case-tab {
+    padding: 8px 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff;
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; color: #475569;
+  }
+  .case-tab.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .chart-box { position: relative; height: 270px; width: 100%; }
+  .chart-box-tall { position: relative; height: 320px; width: 100%; }
+
+  /* === LIQUID GLASS LIGHT / DARK TOGGLE SWITCH (COMPACT) === */
+  .lg-theme-toggle {
+    position: relative;
+    width: 78px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: linear-gradient(180deg, rgba(164, 174, 190, 0.42) 0%, rgba(214, 220, 232, 0.58) 100%);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      inset 0 1.5px 4px rgba(15, 23, 42, 0.16),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.85),
+      0 6px 16px rgba(15, 23, 42, 0.12);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    outline: none;
+    overflow: visible;
+    user-select: none;
+    transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, transform 0.25s var(--spring);
+    margin-left: 6px;
+    flex-shrink: 0;
+  }
+  .lg-theme-toggle:hover {
+    transform: translateY(-1.5px) scale(1.04);
+  }
+  .lg-theme-toggle .lg-label {
+    position: absolute;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+  }
+  .lg-theme-toggle .lg-label-dark {
+    left: 10px;
+    color: rgba(226, 232, 240, 0.88);
+    opacity: 0;
+    transform: translateX(-3px);
+    filter: blur(2px);
+  }
+  .lg-theme-toggle .lg-label-light {
+    right: 10px;
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.24);
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  .lg-thumb {
+    position: absolute;
+    top: -4px;
+    left: -3px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.78) 0%, rgba(226, 232, 240, 0.36) 48%, rgba(148, 163, 184, 0.24) 100%);
+    backdrop-filter: blur(8px) saturate(190%) brightness(1.08);
+    -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 7px 16px rgba(15, 23, 42, 0.22),
+      0 2px 5px rgba(15, 23, 42, 0.1),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.96),
+      inset 0 -2px 5px rgba(100, 116, 139, 0.3);
+    transform: translateX(0) scale(1);
+    transition:
+      transform 0.52s cubic-bezier(0.34, 1.48, 0.64, 1),
+      background 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+    pointer-events: none;
+  }
+  .lg-thumb::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 7px; right: 7px; height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), transparent);
+    pointer-events: none;
+  }
+  .lg-theme-toggle:active .lg-thumb {
+    transform: translateX(0) scale(1.12, 0.92);
+  }
+  .lg-thumb svg {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    color: #ffffff;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+  .lg-icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+  .lg-icon-moon { opacity: 0; transform: rotate(-75deg) scale(0.5); }
+
+  /* Dark state of toggle */
+  body.dark .lg-theme-toggle {
+    background: linear-gradient(180deg, rgba(16, 20, 26, 0.92) 0%, rgba(36, 42, 52, 0.86) 100%);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1.5px 5px rgba(0, 0, 0, 0.65),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+      0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+  body.dark .lg-theme-toggle .lg-label-dark {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  body.dark .lg-theme-toggle .lg-label-light {
+    opacity: 0;
+    transform: translateX(3px);
+    filter: blur(2px);
+  }
+  body.dark .lg-thumb {
+    transform: translateX(50px) scale(1);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.24) 0%, rgba(51, 65, 85, 0.34) 48%, rgba(15, 23, 42, 0.58) 100%);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.55),
+      inset 0 1.5px 2.5px rgba(255, 255, 255, 0.38),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.65);
+  }
+  body.dark .lg-theme-toggle:active .lg-thumb {
+    transform: translateX(50px) scale(1.12, 0.92);
+  }
+  body.dark .lg-thumb::after {
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), transparent);
+  }
+  body.dark .lg-icon-sun { opacity: 0; transform: rotate(75deg) scale(0.5); }
+  body.dark .lg-icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+
+  /* === DARK MODE THEME === */
+  body {
+    transition: background 0.45s ease, color 0.35s ease;
+  }
+  body.dark {
+    --bg: #1c222b;
+    --card: linear-gradient(145deg, rgba(38, 46, 60, 0.72) 0%, rgba(24, 30, 40, 0.58) 100%);
+    --card-border: rgba(255, 255, 255, 0.14);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --glass-sidebar: linear-gradient(165deg, rgba(36, 44, 62, 0.78) 0%, rgba(20, 26, 38, 0.86) 55%, rgba(13, 17, 26, 0.92) 100%);
+  }
+  body.dark .orb { opacity: 0.32; filter: blur(95px); }
+  body.dark .sidebar {
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.5), inset 0 1.5px 1px rgba(255, 255, 255, 0.18);
+  }
+  body.dark .card {
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.34),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+  }
+  body.dark .card::before {
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.13), rgba(129, 140, 248, 0.08) 45%, transparent 72%);
+  }
+  body.dark .card:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.52),
+      0 0 24px rgba(99, 102, 241, 0.16),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.22);
+  }
+  body.dark .card-title { color: #f8fafc; }
+  body.dark .status-pill {
+    background: rgba(34, 41, 54, 0.72);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  }
+  .status-pill.accent { color: #4f46e5; }
+  body.dark .status-pill.accent { color: #a5b4fc; }
+  body.dark .kpi-icon.indigo { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+  body.dark .kpi-icon.emerald { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  body.dark .kpi-icon.amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  body.dark .kpi-icon.violet { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+  body.dark .delta-pill.up { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  body.dark .delta-pill.down { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+  body.dark .delta-pill.neutral { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; }
+  body.dark .table-wrap { border-color: rgba(255, 255, 255, 0.1); }
+  body.dark th { background: rgba(15, 23, 42, 0.55); color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.1); }
+  body.dark td { border-bottom-color: rgba(255, 255, 255, 0.06); color: #e2e8f0; }
+  body.dark tr:hover td { background: rgba(99, 102, 241, 0.12); }
+  body.dark .badge.alert { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+  body.dark .badge.safe { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  body.dark .badge.info { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; }
+  body.dark .control-bar {
+    background: rgba(30, 37, 49, 0.72);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  body.dark .btn-outline {
+    background: rgba(30, 41, 59, 0.7);
+    color: #e2e8f0;
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  body.dark .btn-outline:hover { border-color: #818cf8; color: #a5b4fc; }
+  body.dark .case-tab {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+  }
+  body.dark .case-tab.active { background: #4f46e5; color: #fff; border-color: #6366f1; }
+</style>
+</head>
+<body>
+<div class="aurora-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="app-shell">
+  <!-- GLASSY SIDEBAR V10 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-orb">A</div>
+        <div class="hide-col">
+          <div class="brand-title">Aurora IDS</div>
+          <div class="brand-sub">CL + XAI Workspace</div>
+        </div>
+      </div>
+      <button class="toggle-btn" id="toggleSidebar" title="Thu gọn / Mở rộng">
+        <i data-lucide="panel-left-close" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="model-select-box hide-col">
+      <label>Trusted Pareto Model</label>
+      <select id="modelSelect"></select>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i><span class="hide-col">Overview</span><span class="nav-badge hide-col">v2</span></button>
+      <button class="nav-item" data-page="dataset"><i data-lucide="database" style="width:18px;height:18px;"></i><span class="hide-col">Dataset & EDA</span><span class="nav-badge hide-col">6</span></button>
+      <button class="nav-item" data-page="experiments"><i data-lucide="flask-conical" style="width:18px;height:18px;"></i><span class="hide-col">Experiments</span><span class="nav-badge hide-col">7 CL</span></button>
+      <button class="nav-item" data-page="cl"><i data-lucide="activity" style="width:18px;height:18px;"></i><span class="hide-col">Continual Learning</span></button>
+      <button class="nav-item" data-page="detection"><i data-lucide="shield-alert" style="width:18px;height:18px;"></i><span class="hide-col">Traffic Detection</span><span class="nav-badge hide-col">Live</span></button>
+      <button class="nav-item" data-page="xai"><i data-lucide="sparkles" style="width:18px;height:18px;"></i><span class="hide-col">Explainability</span></button>
+      <button class="nav-item" data-page="alerts"><i data-lucide="sliders-horizontal" style="width:18px;height:18px;"></i><span class="hide-col">Alert & Calibration</span></button>
+      <button class="nav-item" data-page="benchmark"><i data-lucide="cpu" style="width:18px;height:18px;"></i><span class="hide-col">Benchmark</span></button>
+    </nav>
+
+    <div class="sidebar-dots hide-col">
+      <div class="dot-row"><span class="dot green"></span><span>0 Float32 Leakage</span></div>
+      <div class="dot-row"><span class="dot amber"></span><span>Calibrated (Temp Scaling)</span></div>
+      <div class="dot-row"><span class="dot pink"></span><span>38/38 Tests Passed</span></div>
+    </div>
+
+    <div class="profile-pill">
+      <div class="avatar">N3</div>
+      <div class="hide-col">
+        <div style="font-size:12px;font-weight:700;">Nhóm 3 Thành viên</div>
+        <div style="font-size:10.5px;color:rgba(255,255,255,0.62);">CIC-IoT2023 • Offline CSV</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE V15 -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">Overview</h1>
+        <p id="pageSub">Explainable Continual Learning for Adaptive Intrusion Detection in Evolving IoT Networks</p>
+      </div>
+      <div class="topbar-pills">
+        <div class="status-pill"><span class="live-dot"></span><span id="pillModel">Loading...</span></div>
+        <div class="status-pill" id="pillCal">T=1.00 • tau=0.50</div>
+        <div class="status-pill accent">Offline CSV Simulation</div>
+        <button class="lg-theme-toggle" id="themeToggle" type="button" aria-label="Chuyển đổi Light / Dark mode" title="Chuyển đổi Light / Dark mode">
+          <span class="lg-label lg-label-dark">Dark</span>
+          <span class="lg-label lg-label-light">Light</span>
+          <span class="lg-thumb">
+            <svg class="lg-icon-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="12" y1="1.8" x2="12" y2="4.2" />
+                <line x1="12" y1="19.8" x2="12" y2="22.2" />
+                <line x1="1.8" y1="12" x2="4.2" y2="12" />
+                <line x1="19.8" y1="12" x2="22.2" y2="12" />
+                <line x1="4.7" y1="4.7" x2="6.5" y2="6.5" />
+                <line x1="17.5" y1="17.5" x2="19.3" y2="19.3" />
+                <line x1="19.3" y1="4.7" x2="17.5" y2="6.5" />
+                <line x1="6.5" y1="17.5" x2="4.7" y2="19.3" />
+              </g>
+            </svg>
+            <svg class="lg-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PAGE 1: OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="hero-card">
+        <div>
+          <h2>IoT IDS Học liên tục & Giải thích được 🚀</h2>
+          <p>Mô phỏng Class-Incremental Learning (không Task-ID) trên 49.997 luồng sạch CIC-IoT2023, kết hợp <b>DER++ / ER Class-Balanced</b>, hiệu chuẩn <b>Temperature Scaling</b> và giải thích <b>SHAP Expected Gradients</b>.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="goPage('detection'); runDemoTraffic();"><i data-lucide="zap" style="width:16px;height:16px;"></i> Chạy Demo 50 Luồng Thật</button>
+          <button class="btn-ghost" onclick="goPage('alerts')"><i data-lucide="sliders" style="width:16px;height:16px;"></i> Thử Ngưỡng Cảnh báo</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-top"><div class="kpi-icon indigo"><i data-lucide="trophy" style="width:20px;height:20px;"></i></div><span class="delta-pill up">+2.02% vs v1</span></div>
+          <div class="kpi-val">82.69%</div>
+          <div class="kpi-label">Macro-F1 Tốt nhất (DER++ a0.5, b1.5)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><div class="kpi-icon emerald"><i data-lucide="shield-check" style="width:20px;height:20px;"></i></div><span class="delta-pill up">-3.78% FAR</span></div>
+          <div class="kpi-val">15.91%</div>
+          <div class="kpi-label">FAR Benign sau Calibration + Ngưỡng</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><div class="kpi-icon amber"><i data-lucide="brain" style="width:20px;height:20px;"></i></div><span class="delta-pill neutral">Val #1</span></div>
+          <div class="kpi-val">5.01%</div>
+          <div class="kpi-label">Mức quên thấp nhất (ER Class-Balanced)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><div class="kpi-icon violet"><i data-lucide="cpu" style="width:20px;height:20px;"></i></div><span class="delta-pill neutral">IoT Edge</span></div>
+          <div class="kpi-val">145.8 KB</div>
+          <div class="kpi-label">Bộ nhớ DER++-500 (81.07% Macro-F1)</div>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">So sánh Trước & Sau Nâng cấp (Macro-F1 vs FAR Benign)</div><div class="card-sub">Dữ liệu xác minh trực tiếp từ checkpoint thật (3 seed)</div></div>
+          </div>
+          <div class="chart-box"><canvas id="chartOverviewHero"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Cân bằng 5 Nhóm Lưu lượng CIC-IoT2023</div><div class="card-sub">49.997 mẫu sạch sau khử trùng float32</div></div>
+          </div>
+          <div class="chart-box"><canvas id="chartClassDonut"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: DATASET -->
+    <section class="page" id="page-dataset">
+      <div class="bento-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Phân tích Đặc trưng Shortcut `Number`</div><div class="card-sub">Train-T1 std = 0.0945 → Scaled max = 952.69 • ROC-AUC tách T1 vs T2–T4 = 0.9997</div></div></div>
+          <div class="chart-box"><canvas id="chartNumber"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">6 Dataset Chính thức Bàn giao (Thành viên 1)</div><div class="card-sub">0 chồng lấn raw float64 / raw float32 / transformed float32</div></div></div>
+          <div class="table-wrap"><table id="tblDatasets"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: EXPERIMENTS -->
+    <section class="page" id="page-experiments">
+      <div class="bento-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">7 Thuật toán Continual Learning (Cùng MLP 13.701 tham số)</div><div class="card-sub">EWC & LwF quên nặng trong CIL; DER++ & ER+KD dẫn đầu</div></div></div>
+          <div class="chart-box"><canvas id="chartCLAlgos"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">6 Chiến lược Chọn mẫu Replay Buffer (ER-2000)</div><div class="card-sub">Random Balanced & Reservoir ổn định nhất; Uncertainty kém nhất</div></div></div>
+          <div class="chart-box"><canvas id="chartBuffers"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Bảng Tối ưu Catastrophic Forgetting trên v2_robust (Xếp hạng theo Validation Score)</div><div class="card-sub">Lựa chọn cấu hình 100% bằng Validation — không dùng Test</div></div></div>
+        <div class="table-wrap"><table id="tblStageB"></table></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: CONTINUAL LEARNING -->
+    <section class="page" id="page-cl">
+      <div class="bento-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Diễn biến Recall & Macro-F1 qua T1 → T4</div><div class="card-sub" id="trajSub">Mô hình đang chọn</div></div></div>
+          <div class="chart-box-tall"><canvas id="chartTrajectory"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Độ nhạy trên 4 Thứ tự Task (A, B, C, D)</div><div class="card-sub">DER++-2000 ổn định vượt trội ER-2000 ở thứ tự khó B & C</div></div></div>
+          <div class="chart-box-tall"><canvas id="chartOrders"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: TRAFFIC DETECTION -->
+    <section class="page" id="page-detection">
+      <div class="control-bar">
+        <button class="btn-indigo" onclick="runDemoTraffic()"><i data-lucide="play" style="width:15px;height:15px;"></i> Chạy Demo Nhanh (50 dòng CIC-IoT2023 thật)</button>
+        <a class="btn-outline" id="btnSampleCsv" href="/api/model/0/sample-csv"><i data-lucide="download" style="width:15px;height:15px;"></i> Tải CSV Mẫu</a>
+        <label class="btn-outline" style="cursor:pointer;">
+          <i data-lucide="upload" style="width:15px;height:15px;"></i> Upload CSV của bạn
+          <input type="file" id="csvUpload" accept=".csv" style="display:none;" onchange="uploadCsvFile(this)" />
+        </label>
+        <div class="slider-wrap">
+          <span>Ngưỡng tau:</span>
+          <input type="range" id="detTau" min="0.50" max="0.95" step="0.01" value="0.55" oninput="document.getElementById('detTauVal').textContent=Number(this.value).toFixed(2)" />
+          <span id="detTauVal">0.55</span>
+        </div>
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="detUseCal" checked /> Temperature Scaling
+        </label>
+      </div>
+
+      <div class="kpi-grid" id="detKpis">
+        <div class="card"><div class="kpi-label">Tổng luồng</div><div class="kpi-val" id="dTotal">—</div></div>
+        <div class="card"><div class="kpi-label">Cảnh báo Tấn công</div><div class="kpi-val" style="color:var(--rose);" id="dAlerts">—</div></div>
+        <div class="card"><div class="kpi-label">Lưu lượng Benign</div><div class="kpi-val" style="color:var(--emerald);" id="dBenign">—</div></div>
+        <div class="card"><div class="kpi-label">Độ chính xác Demo</div><div class="kpi-val" style="color:var(--indigo);" id="dAcc">—</div></div>
+      </div>
+
+      <div class="bento-2">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Danh sách Lưu lượng & Cảnh báo (Bấm vào 1 dòng để giải thích SHAP!)</div><div class="card-sub">Hiển thị xác suất đã hiệu chuẩn & chưa hiệu chuẩn</div></div>
+            <button class="btn-outline" onclick="downloadPredictionsCsv()">Xuất CSV</button>
+          </div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;"><table id="tblDetection"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Giải thích SHAP Cục bộ (Expected Gradients)</div><div class="card-sub" id="shapRowSub">Bấm bất kỳ dòng nào bên trái để xem nguyên nhân dự đoán</div></div>
+          </div>
+          <div class="chart-box-tall"><canvas id="chartLocalShap"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: EXPLAINABILITY -->
+    <section class="page" id="page-xai">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Khám phá 4 Ca Chẩn đoán Điển hình (SHAP Cục bộ)</div><div class="card-sub">Phân biệt rõ: Benign đúng, Tấn công đúng, Cảnh báo nhầm (FA), Tấn công bị bỏ sót</div></div>
+          <div class="case-tabs" id="caseTabs">
+            <button class="case-tab active" data-case="benign_correct">Benign Đúng</button>
+            <button class="case-tab" data-case="attack_correct">Tấn công Đúng</button>
+            <button class="case-tab" data-case="false_alarm">Cảnh báo Nhầm (FA)</button>
+            <button class="case-tab" data-case="missed_attack">Bỏ sót Tấn công</button>
+          </div>
+        </div>
+        <div id="caseMeta" style="font-size:13px;margin-bottom:12px;color:#334155;"></div>
+        <div class="chart-box"><canvas id="chartCaseShap"></canvas></div>
+      </div>
+      <div class="bento-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Định lượng Explanation Drift T1 → T4 (Prob vs Raw Logit)</div></div></div>
+          <div class="table-wrap"><table id="tblDrift"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Độ trung thực Giải thích (Top-k Feature Removal Fidelity)</div></div></div>
+          <div class="table-wrap"><table id="tblFidelity"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: ALERT & CALIBRATION -->
+    <section class="page" id="page-alerts">
+      <div class="control-bar">
+        <div class="slider-wrap">
+          <span>Kéo thử ngưỡng cảnh báo P_cal(Attack) ≥</span>
+          <input type="range" id="simTau" min="0.50" max="0.95" step="0.01" value="0.55" oninput="updateLiveThreshold()" />
+          <span id="simTauVal" style="color:var(--indigo);font-weight:800;">0.55</span>
+        </div>
+        <span style="font-size:12px;color:var(--muted);" id="simDefaultNote">Mặc định = ngưỡng tối ưu chọn trên Validation</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">FAR Benign (Cảnh báo nhầm)</div><div class="kpi-val" style="color:var(--rose);" id="sFar">—</div></div>
+        <div class="card"><div class="kpi-label">Attack Detection Rate</div><div class="kpi-val" style="color:var(--emerald);" id="sAdr">—</div></div>
+        <div class="card"><div class="kpi-label">Tấn công bị bỏ sót</div><div class="kpi-val" style="color:var(--amber);" id="sMissed">—</div></div>
+        <div class="card"><div class="kpi-label">Cảnh báo nhầm / 10k Benign</div><div class="kpi-val" style="color:var(--indigo);" id="sFa10k">—</div></div>
+      </div>
+
+      <div class="bento-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Live Confusion Matrix (7.500 mẫu Test)</div><div class="card-sub">Hàng = Nhãn thật • Cột = Dự đoán</div></div></div>
+          <div id="cmContainer"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Hiệu chuẩn Temperature Scaling (Trước → Sau)</div><div class="card-sub">ECE & FAR giảm trên tất cả mô hình Pareto</div></div></div>
+          <div class="table-wrap"><table id="tblCalibration"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 8: BENCHMARK -->
+    <section class="page" id="page-benchmark">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">System Benchmarking (Đo tách riêng bằng psutil)</div><div class="card-sub">Chú ý: Tiền xử lý pandas đơn mẫu (3.7–5.8 ms) chậm hơn suy luận MLP (0.025 ms) ~150×</div></div></div>
+        <div class="table-wrap"><table id="tblBenchmark"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Phân tích Thống kê Cặp (Bootstrap 95% CI & Cohen's d)</div><div class="card-sub">So sánh với Baseline v1 ER-2000 (3 seed)</div></div></div>
+        <div class="table-wrap"><table id="tblStats"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let DATA = null;
+let CURRENT_MODEL = 0;
+let LAST_DET_ROWS = [];
+let ACTIVE_CASE = "benign_correct";
+const CHARTS = {};
+
+function makeChart(id, cfg) {
+  if (CHARTS[id]) CHARTS[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  CHARTS[id] = new Chart(ctx, cfg);
+}
+
+function renderTable(id, cols, rows, onRowClick = null) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let html = "<thead><tr>" + cols.map(c => `<th>${c.label}</th>`).join("") + "</tr></thead><tbody>";
+  rows.forEach((r, idx) => {
+    html += `<tr class="${onRowClick ? 'clickable' : ''}" data-idx="${idx}">` +
+      cols.map(c => `<td>${c.fmt ? c.fmt(r[c.key], r) : (r[c.key] ?? "—")}</td>`).join("") + "</tr>";
+  });
+  html += "</tbody>";
+  el.innerHTML = html;
+  if (onRowClick) {
+    el.querySelectorAll("tbody tr").forEach(tr => tr.addEventListener("click", () => onRowClick(Number(tr.dataset.idx))));
+  }
+}
+
+const PAGE_TITLES = {
+  overview: ["Overview", "Tổng quan kết quả nâng cấp & 3 mô hình Pareto chính thức"],
+  dataset: ["Dataset & EDA", "Phân tích đặc trưng Number, khử trùng float32 & 6 dataset v2 bàn giao"],
+  experiments: ["Experiments", "Đối chứng 7 thuật toán CL, 6 chiến lược Buffer & tối ưu Forgetting"],
+  cl: ["Continual Learning", "Diễn biến Recall qua T1 → T4 & độ nhạy trên 4 thứ tự Task A/B/C/D"],
+  detection: ["Traffic Detection (CSV)", "Demo 1-Click 50 luồng thật + Upload CSV + Giải thích SHAP cục bộ"],
+  xai: ["Explainability (SHAP)", "Phân tích 4 ca chẩn đoán điển hình, Explanation Drift & Fidelity"],
+  alerts: ["Alert & Calibration", "Mô phỏng ngưỡng cảnh báo trực tiếp trên 7.500 mẫu test & Temperature Scaling"],
+  benchmark: ["System Benchmark", "Độ trễ đơn mẫu / batch / SHAP, RAM (psutil) & phân tích thống kê cặp"]
+};
+
+function goPage(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + page).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  document.getElementById("pageTitle").textContent = PAGE_TITLES[page][0];
+  document.getElementById("pageSub").textContent = PAGE_TITLES[page][1];
+  if (page === "cl") loadTrajectory();
+  if (page === "alerts") updateLiveThreshold();
+}
+
+document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => goPage(btn.dataset.page)));
+document.getElementById("toggleSidebar").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("collapsed");
+});
+
+document.querySelectorAll(".case-tab").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll(".case-tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  ACTIVE_CASE = tab.dataset.case;
+  renderCaseShap();
+}));
+
+function syncModelPills() {
+  const m = DATA.models[CURRENT_MODEL];
+  document.getElementById("pillModel").textContent = `${m.arch.toUpperCase()} • ${m.n_features}f • ${m.dataset_version}`;
+  document.getElementById("pillCal").textContent = `T=${m.temperature.toFixed(3)} • tau=${m.alert_threshold.toFixed(2)}`;
+  document.getElementById("detTau").value = m.alert_threshold.toFixed(2);
+  document.getElementById("detTauVal").textContent = m.alert_threshold.toFixed(2);
+  document.getElementById("simTau").value = m.alert_threshold.toFixed(2);
+  document.getElementById("simTauVal").textContent = m.alert_threshold.toFixed(2);
+  document.getElementById("btnSampleCsv").href = `/api/model/${CURRENT_MODEL}/sample-csv`;
+}
+
+async function init() {
+  const res = await fetch("/api/overview");
+  DATA = await res.json();
+
+  const sel = document.getElementById("modelSelect");
+  sel.innerHTML = DATA.models.map(m => `<option value="${m.idx}">${m.label}</option>`).join("");
+  sel.addEventListener("change", () => {
+    CURRENT_MODEL = Number(sel.value);
+    syncModelPills();
+    loadTrajectory();
+    updateLiveThreshold();
+  });
+  syncModelPills();
+
+  // Chart 1: Overview Hero Before/After
+  const fm = Object.fromEntries(DATA.final_metrics.map(r => [r.model, r]));
+  const fc = Object.fromEntries(DATA.final_calibration.map(r => [r.model, r]));
+  const heroLabels = ["Fine-tuning", "v1 ER-2000", "Pareto #3 IoT", "Pareto #2 ER-CB", "Pareto #1 DER++"];
+  const heroF1 = [8.68, (fm.v1_frozen_er2000?.macro_f1||0)*100, (fm.v2_robust_derpp500_iot?.macro_f1||0)*100, (fm.v2_robust_er_class_balanced?.macro_f1||0)*100, (fm.v2_robust_derpp_a05_b15?.macro_f1||0)*100];
+  const heroFar = [100, (fc.v1_frozen_er2000?.far_before||0)*100, (fc.v2_robust_derpp500_iot?.far_after||0)*100, (fc.v2_robust_er_class_balanced?.far_after||0)*100, (fc.v2_robust_derpp_a05_b15?.far_after||0)*100];
+  makeChart("chartOverviewHero", {
+    type: "bar",
+    data: {
+      labels: heroLabels,
+      datasets: [
+        { label: "Macro-F1 (%) ↑", data: heroF1.map(v => +v.toFixed(2)), backgroundColor: "#4f46e5", borderRadius: 10 },
+        { label: "FAR Benign (%) ↓", data: heroFar.map(v => +v.toFixed(2)), backgroundColor: "#fb7185", borderRadius: 10 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 105 } } }
+  });
+
+  // Chart 2: Donut
+  makeChart("chartClassDonut", {
+    type: "doughnut",
+    data: {
+      labels: ["Benign", "Recon", "DoS", "DDoS", "Mirai"],
+      datasets: [{ data: [10000, 10000, 9997, 10000, 10000], backgroundColor: ["#10b981", "#f59e0b", "#6366f1", "#ec4899", "#0ea5e9"], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "66%" }
+  });
+
+  // Page 2: Number & Datasets
+  const nb = DATA.number_audit.by_class || {};
+  makeChart("chartNumber", {
+    type: "bar",
+    data: {
+      labels: Object.keys(nb),
+      datasets: [{ label: "T1-StandardScaled Max z-score", data: Object.values(nb).map(v => +v.scaled_max.toFixed(2)), backgroundColor: ["#10b981","#10b981","#f43f5e","#f43f5e","#f43f5e"], borderRadius: 10 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  renderTable("tblDatasets", [
+    { key: "dataset_name", label: "Dataset" },
+    { key: "split_role", label: "Vai trò", fmt: v => `<span class="badge info">${v}</span>` },
+    { key: "output_dim", label: "Dim" },
+    { key: "n_samples", label: "Số mẫu" },
+    { key: "leakage_passed", label: "Leakage", fmt: v => v ? `<span class="badge safe">PASS (0)</span>` : `<span class="badge alert">FAIL</span>` }
+  ], DATA.handover_registry.datasets || []);
+
+  // Page 3: CL Algos, Buffers, Stage B
+  makeChart("chartCLAlgos", {
+    type: "bar",
+    data: {
+      labels: DATA.cl_algorithms_v1.map(r => r.method),
+      datasets: [
+        { label: "Macro-F1 (%)", data: DATA.cl_algorithms_v1.map(r => +(r.test_macro_f1*100).toFixed(2)), backgroundColor: "#6366f1", borderRadius: 8 },
+        { label: "Forgetting (%)", data: DATA.cl_algorithms_v1.map(r => +((r.forgetting||0)*100).toFixed(2)), backgroundColor: "#f43f5e", borderRadius: 8 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  makeChart("chartBuffers", {
+    type: "bar",
+    data: {
+      labels: DATA.buffer_strategies.map(r => r.strategy),
+      datasets: [{ label: "Test Macro-F1 (%)", data: DATA.buffer_strategies.map(r => +(r.test_macro_f1*100).toFixed(2)), backgroundColor: "#8b5cf6", borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 65, max: 85 } } }
+  });
+  const sortedB = [...DATA.stageB_forgetting].sort((a,b) => b.val_composite_score - a.val_composite_score);
+  renderTable("tblStageB", [
+    { key: "exp_id", label: "Cấu hình" },
+    { key: "val_composite_score", label: "Val Score ↑", fmt: v => `<b>${v.toFixed(4)}</b>` },
+    { key: "test_macro_f1", label: "Test F1", fmt: v => (v*100).toFixed(2) + "%" },
+    { key: "forgetting", label: "Forgetting", fmt: v => (v*100).toFixed(2) + "%" },
+    { key: "far_benign", label: "FAR", fmt: v => (v*100).toFixed(2) + "%" },
+    { key: "total_kb", label: "Mem (KB)", fmt: v => v.toFixed(1) }
+  ], sortedB);
+
+  // Page 4: Task Orders
+  const orders = [...new Set(DATA.task_orders.map(r => r.order))];
+  makeChart("chartOrders", {
+    type: "bar",
+    data: {
+      labels: ["Order A (Default)", "Order B (Mirai 1st)", "Order C (DoS T1)", "Order D (DDoS T1)"],
+      datasets: [
+        { label: "ER-2000", data: orders.map(o => +(DATA.task_orders.find(r => r.order===o && r.method==="er").test_macro_f1*100).toFixed(2)), backgroundColor: "#60a5fa", borderRadius: 8 },
+        { label: "DER++-2000", data: orders.map(o => +(DATA.task_orders.find(r => r.order===o && r.method==="derpp").test_macro_f1*100).toFixed(2)), backgroundColor: "#10b981", borderRadius: 8 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 65, max: 85 } } }
+  });
+
+  // Page 6: XAI tables & default case
+  renderCaseShap();
+  renderTable("tblDrift", [
+    { key: "model", label: "Mô hình" },
+    { key: "output_mode", label: "Output" },
+    { key: "global_cosine_similarity", label: "Cosine ↑", fmt: v => v.toFixed(4) },
+    { key: "global_spearman_rho", label: "Spearman ↑", fmt: v => v.toFixed(4) },
+    { key: "top_k_jaccard", label: "Top-10 Jaccard", fmt: v => v.toFixed(4) }
+  ], DATA.xai_drift);
+  renderTable("tblFidelity", [
+    { key: "model", label: "Mô hình" },
+    { key: "k", label: "k" },
+    { key: "top_k_abs_prob_shift", label: "Top-k Shift", fmt: v => v.toFixed(4) },
+    { key: "random_k_abs_prob_shift", label: "Rand-k Shift", fmt: v => v.toFixed(4) },
+    { key: "fidelity_gain", label: "Gain ↑", fmt: v => `<span class="badge safe">+${v.toFixed(4)}</span>` }
+  ], DATA.xai_fidelity);
+
+  // Page 7: Calibration table
+  renderTable("tblCalibration", [
+    { key: "model", label: "Mô hình" },
+    { key: "temperature", label: "T", fmt: v => v.toFixed(2) },
+    { key: "ece_before", label: "ECE trước→sau", fmt: (v, r) => `${v.toFixed(4)} → <b>${r.ece_after.toFixed(4)}</b>` },
+    { key: "far_before", label: "FAR trước→sau", fmt: (v, r) => `${(v*100).toFixed(2)}% → <b>${(r.far_after*100).toFixed(2)}%</b>` },
+    { key: "adr_after", label: "ADR sau", fmt: v => (v*100).toFixed(2) + "%" }
+  ], DATA.final_calibration);
+
+  // Page 8: Benchmark & Stats
+  renderTable("tblBenchmark", [
+    { key: "model", label: "Mô hình" },
+    { key: "num_params", label: "Params" },
+    { key: "total_memory_kb", label: "Mem (KB)" },
+    { key: "prep_single_ms", label: "Prep 1-mẫu (ms)" },
+    { key: "inference_single_ms", label: "Infer 1-mẫu (ms)" },
+    { key: "batch128_throughput_samples_per_s", label: "Batch-128/s" },
+    { key: "shap_eg_single_ms", label: "SHAP (ms)" }
+  ], DATA.benchmark);
+  const stRows = Object.entries(DATA.statistical_analysis.paired_tests || {}).map(([k, v]) => ({ test: k, ...v }));
+  renderTable("tblStats", [
+    { key: "test", label: "Cặp đối chứng" },
+    { key: "mean_diff_a_minus_b", label: "Chênh lệch F1", fmt: v => `<span class="badge safe">+${(v*100).toFixed(2)}%</span>` },
+    { key: "cohens_d", label: "Cohen's d", fmt: v => v.toFixed(2) },
+    { key: "paired_p_value", label: "p-value", fmt: v => v.toFixed(4) },
+    { key: "bootstrap_95ci_low", label: "95% CI", fmt: (v, r) => `[${(v*100).toFixed(2)}%, ${(r.bootstrap_95ci_high*100).toFixed(2)}%]` }
+  ], stRows);
+
+  lucide.createIcons();
+}
+
+async function loadTrajectory() {
+  const res = await fetch(`/api/model/${CURRENT_MODEL}/trajectory`);
+  const d = await res.json();
+  document.getElementById("trajSub").textContent = `Run: ${d.run_name}`;
+  const t = d.trajectory;
+  makeChart("chartTrajectory", {
+    type: "line",
+    data: {
+      labels: t.map(r => "T" + r.task),
+      datasets: [
+        { label: "Macro-F1", data: t.map(r => +(r.macro_f1*100).toFixed(2)), borderColor: "#4f46e5", tension: 0.35, borderWidth: 3 },
+        { label: "Benign", data: t.map(r => +((r.recall_Benign??null)*100).toFixed(2)), borderColor: "#10b981", tension: 0.35 },
+        { label: "Recon", data: t.map(r => +((r.recall_Recon??null)*100).toFixed(2)), borderColor: "#f59e0b", tension: 0.35 },
+        { label: "DoS", data: t.map(r => r.recall_DoS!=null?+(r.recall_DoS*100).toFixed(2):null), borderColor: "#8b5cf6", tension: 0.35 },
+        { label: "DDoS", data: t.map(r => r.recall_DDoS!=null?+(r.recall_DDoS*100).toFixed(2):null), borderColor: "#ec4899", tension: 0.35 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 40, max: 100 } } }
+  });
+}
+
+async function updateLiveThreshold() {
+  const tau = Number(document.getElementById("simTau").value);
+  document.getElementById("simTauVal").textContent = tau.toFixed(2);
+  const res = await fetch(`/api/model/${CURRENT_MODEL}/threshold?tau=${tau}`);
+  const d = await res.json();
+  document.getElementById("sFar").textContent = (d.far_benign * 100).toFixed(2) + "%";
+  document.getElementById("sAdr").textContent = (d.adr * 100).toFixed(2) + "%";
+  document.getElementById("sMissed").textContent = `${d.missed_attacks} / ${d.total_attacks}`;
+  document.getElementById("sFa10k").textContent = d.fa_per_10k.toLocaleString();
+
+  const cm = d.confusion_matrix;
+  const maxV = Math.max(...cm.flat(), 1);
+  let html = `<div class="cm-grid"><div class="cm-hdr">True\\Pred</div>` +
+    DATA.classes.map(c => `<div class="cm-hdr">${c}</div>`).join("");
+  cm.forEach((row, i) => {
+    html += `<div class="cm-hdr">${DATA.classes[i]}</div>`;
+    row.forEach((val, j) => {
+      const alpha = 0.08 + 0.85 * (val / maxV);
+      const bg = i === j ? `rgba(79,70,229,${alpha})` : `rgba(244,63,94,${alpha})`;
+      const fg = alpha > 0.48 ? "#fff" : "#0f172a";
+      html += `<div class="cm-cell" style="background:${bg};color:${fg};">${val}</div>`;
+    });
+  });
+  html += "</div>";
+  document.getElementById("cmContainer").innerHTML = html;
+}
+
+async function runDemoTraffic() {
+  const tau = document.getElementById("detTau").value;
+  const useCal = document.getElementById("detUseCal").checked;
+  const res = await fetch(`/api/model/${CURRENT_MODEL}/demo-traffic?tau=${tau}&use_cal=${useCal}`);
+  const d = await res.json();
+  renderDetectionResults(d, true);
+}
+
+async function uploadCsvFile(input) {
+  if (!input.files.length) return;
+  const form = new FormData();
+  form.append("file", input.files[0]);
+  const tau = document.getElementById("detTau").value;
+  const useCal = document.getElementById("detUseCal").checked;
+  const res = await fetch(`/api/model/${CURRENT_MODEL}/predict-csv?tau=${tau}&use_cal=${useCal}`, { method: "POST", body: form });
+  if (!res.ok) { const e = await res.json(); alert("Lỗi CSV: " + e.detail); return; }
+  const d = await res.json();
+  renderDetectionResults(d, false);
+}
+
+function renderDetectionResults(d, isDemo) {
+  LAST_DET_ROWS = d.rows;
+  document.getElementById("dTotal").textContent = d.total;
+  document.getElementById("dAlerts").textContent = d.alerts;
+  document.getElementById("dBenign").textContent = d.benign;
+  document.getElementById("dAcc").textContent = d.demo_accuracy != null ? (d.demo_accuracy * 100).toFixed(1) + "%" : "CSV";
+  const cols = [
+    { key: "row", label: "#" },
+    ...(isDemo ? [{ key: "true_class", label: "Nhãn thật" }] : []),
+    { key: "predicted_class", label: "Dự đoán", fmt: (v, r) => `<span class="badge ${r.alert ? 'alert' : 'safe'}">${v}</span>` },
+    { key: "p_attack_calibrated", label: "P_cal(Attack)", fmt: v => `<b>${(v*100).toFixed(1)}%</b>` },
+    { key: "p_attack_uncalibrated", label: "P_raw(Attack)", fmt: v => (v*100).toFixed(1) + "%" }
+  ];
+  renderTable("tblDetection", cols, d.rows, isDemo ? (idx) => explainDemoRow(idx) : null);
+  if (isDemo && d.rows.length > 0) explainDemoRow(0);
+}
+
+async function explainDemoRow(rowIdx) {
+  document.getElementById("shapRowSub").textContent = `Đang tính SHAP Expected Gradients cho dòng #${rowIdx}...`;
+  const tau = document.getElementById("detTau").value;
+  const useCal = document.getElementById("detUseCal").checked;
+  const res = await fetch(`/api/model/${CURRENT_MODEL}/explain-demo-row/${rowIdx}?tau=${tau}&use_cal=${useCal}`);
+  const d = await res.json();
+  document.getElementById("shapRowSub").textContent = `Row #${d.row} | Thật: ${d.true_class} → Dự đoán: ${d.predicted_class} (P_cal=${(d.prob_predicted*100).toFixed(1)}%)`;
+  makeChart("chartLocalShap", {
+    type: "bar",
+    data: {
+      labels: d.contributions.map(c => c.feature),
+      datasets: [{
+        label: "SHAP Contribution",
+        data: d.contributions.map(c => +c.value.toFixed(4)),
+        backgroundColor: d.contributions.map(c => c.value >= 0 ? "#f43f5e" : "#10b981"),
+        borderRadius: 6
+      }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+function downloadPredictionsCsv() {
+  if (!LAST_DET_ROWS.length) return;
+  const keys = Object.keys(LAST_DET_ROWS[0]);
+  const csv = [keys.join(","), ...LAST_DET_ROWS.map(r => keys.map(k => r[k]).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "predictions_aurora_ids.csv";
+  a.click();
+}
+
+function renderCaseShap() {
+  const keys = Object.keys(DATA.xai_cases || {});
+  if (!keys.length) return;
+  const info = DATA.xai_cases[keys[0]][ACTIVE_CASE];
+  if (!info) return;
+  document.getElementById("caseMeta").innerHTML =
+    `Mẫu <b>${info.sample_id}</b> • Nhãn thật: <span class="badge info">${info.true_class}</span> → Dự đoán: <span class="badge ${info.predicted_class==='Benign'?'safe':'alert'}">${info.predicted_class}</span> • P_cal(Attack) = <b>${(info.calibrated_attack_prob*100).toFixed(1)}%</b>`;
+  makeChart("chartCaseShap", {
+    type: "bar",
+    data: {
+      labels: info.top5_contributions.map(c => c.feature),
+      datasets: [{
+        data: info.top5_contributions.map(c => +c.contribution.toFixed(4)),
+        backgroundColor: info.top5_contributions.map(c => c.contribution >= 0 ? "#f43f5e" : "#10b981"),
+        borderRadius: 8
+      }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+// Liquid Glass specular mouse-tracking & 3D micro-tilt
+function bindLiquidGlass() {
+  document.querySelectorAll(".card, .hero-card, .sidebar").forEach(el => {
+    el.addEventListener("mousemove", (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      el.style.setProperty("--mx", `${x}px`);
+      el.style.setProperty("--my", `${y}px`);
+      if (el.closest(".kpi-grid")) {
+        const rx = ((y / rect.height) - 0.5) * -9;
+        const ry = ((x / rect.width) - 0.5) * 9;
+        el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+        el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+      }
+    });
+    el.addEventListener("mouseleave", () => {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    });
+  });
+}
+
+// Liquid Glass Light / Dark Mode Toggle
+function applyChartTheme(isDark) {
+  Chart.defaults.color = isDark ? "#cbd5e1" : "#475569";
+  Chart.defaults.borderColor = isDark ? "rgba(255,255,255,0.09)" : "rgba(15,23,42,0.08)";
+  Object.values(CHARTS).forEach(ch => {
+    if (!ch) return;
+    if (ch.options && ch.options.scales) {
+      Object.values(ch.options.scales).forEach(sc => {
+        if (sc.ticks) sc.ticks.color = Chart.defaults.color;
+        if (sc.grid) sc.grid.color = Chart.defaults.borderColor;
+        if (sc.pointLabels) sc.pointLabels.color = Chart.defaults.color;
+        if (sc.angleLines) sc.angleLines.color = Chart.defaults.borderColor;
+      });
+    }
+    if (ch.options && ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+      ch.options.plugins.legend.labels.color = Chart.defaults.color;
+    }
+    ch.update("none");
+  });
+}
+
+function initThemeToggle() {
+  const btn = document.getElementById("themeToggle");
+  if (!btn) return;
+  const saved = localStorage.getItem("aurora_ids_theme");
+  if (saved === "dark") {
+    document.body.classList.add("dark");
+    applyChartTheme(true);
+  }
+  btn.addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    localStorage.setItem("aurora_ids_theme", isDark ? "dark" : "light");
+    applyChartTheme(isDark);
+  });
+}
+
+initThemeToggle();
+bindLiquidGlass();
+init();
+</script>
+</body>
+</html>
