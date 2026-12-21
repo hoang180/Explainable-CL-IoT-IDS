@@ -1,0 +1,70 @@
+{
+  "t1_train_mean": 9.998071428571428,
+  "t1_train_std": 0.09447143505216975,
+  "global_scaled_max": 952.6893310546875,
+  "global_scaled_min": -74.07605743408203,
+  "roc_auc_t1_vs_future_tasks": 0.9997000483333334,
+  "roc_auc_benign_vs_attack": 0.8748000437499998,
+  "by_class": {
+    "Benign": {
+      "raw_min": 5.0,
+      "raw_q25": 10.0,
+      "raw_median": 10.0,
+      "raw_q75": 10.0,
+      "raw_max": 10.0,
+      "raw_mean": 9.9983,
+      "raw_std": 0.08183587232992633,
+      "scaled_min": -52.905635833740234,
+      "scaled_median": 0.020414333790540695,
+      "scaled_max": 0.020414333790540695
+    },
+    "Recon": {
+      "raw_min": 3.0,
+      "raw_q25": 10.0,
+      "raw_median": 10.0,
+      "raw_q75": 10.0,
+      "raw_max": 10.0,
+      "raw_mean": 9.9989,
+      "raw_std": 0.07680358064569646,
+      "scaled_min": -74.07605743408203,
+      "scaled_median": 0.020414333790540695,
+      "scaled_max": 0.020414333790540695
+    },
+    "DoS": {
+      "raw_min": 6.0,
+      "raw_q25": 100.0,
+      "raw_median": 100.0,
+      "raw_q75": 100.0,
+      "raw_max": 100.0,
+      "raw_mean": 99.9241,
+      "raw_std": 2.2542269606230865,
+      "scaled_min": -42.32042694091797,
+      "scaled_median": 952.6893310546875,
+      "scaled_max": 952.6893310546875
+    },
+    "DDoS": {
+      "raw_min": 4.0,
+      "raw_q25": 100.0,
+      "raw_median": 100.0,
+      "raw_q75": 100.0,
+      "raw_max": 100.0,
+      "raw_mean": 99.8425,
+      "raw_std": 3.267061944622416,
+      "scaled_min": -63.490848541259766,
+      "scaled_median": 952.6893310546875,
+      "scaled_max": 952.6893310546875
+    },
+    "Mirai": {
+      "raw_min": 3.0,
+      "raw_q25": 100.0,
+      "raw_median": 100.0,
+      "raw_q75": 100.0,
+      "raw_max": 100.0,
+      "raw_mean": 99.7229,
+      "raw_std": 4.288789525029178,
+      "scaled_min": -74.07605743408203,
+      "scaled_median": 952.6893310546875,
+      "scaled_max": 952.6893310546875
+    }
+  }
+}

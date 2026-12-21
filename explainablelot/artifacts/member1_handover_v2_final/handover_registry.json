@@ -1,0 +1,76 @@
+{
+  "generated_seconds": 6.61,
+  "datasets": [
+    {
+      "dataset_name": "v2_clean_standard_s2026",
+      "split_role": "dev",
+      "split_seed": 2026,
+      "output_dim": 39,
+      "n_samples": 49997,
+      "dataset_id": "630b0d597aa5307b170f7a092f5623ea0d251427465a196459c79a9efe3363ea",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_clean_standard_s2026"
+    },
+    {
+      "dataset_name": "v2_robust_s2026",
+      "split_role": "dev",
+      "split_seed": 2026,
+      "output_dim": 39,
+      "n_samples": 49997,
+      "dataset_id": "bd83bed1c3275f71f1a6847843c45b15ee9afba1be5af78b130ee479059b332b",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_robust_s2026"
+    },
+    {
+      "dataset_name": "v2_no_number_corr95_s2026",
+      "split_role": "dev",
+      "split_seed": 2026,
+      "output_dim": 29,
+      "n_samples": 49997,
+      "dataset_id": "ce1b274aefc912073f523eb9495e5beff787689840d5d01b998701b593d5846b",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_no_number_corr95_s2026"
+    },
+    {
+      "dataset_name": "v2_clean_standard_s2029",
+      "split_role": "confirm",
+      "split_seed": 2029,
+      "output_dim": 39,
+      "n_samples": 49997,
+      "dataset_id": "c8e0949e7782ee1d7960b221390f2ed70ad7c5307dc72163205f4f240e90fd3b",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_clean_standard_s2029"
+    },
+    {
+      "dataset_name": "v2_robust_s2029",
+      "split_role": "confirm",
+      "split_seed": 2029,
+      "output_dim": 39,
+      "n_samples": 49997,
+      "dataset_id": "5f58da7c1cc0a0352e3a06d2f8c0d7047195a6b547f689ec4a1c95fb6534cd07",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_robust_s2029"
+    },
+    {
+      "dataset_name": "v2_no_number_corr95_s2029",
+      "split_role": "confirm",
+      "split_seed": 2029,
+      "output_dim": 29,
+      "n_samples": 49997,
+      "dataset_id": "e78f793555356d9791b44fb1806308f27f237ddf00e5ef029d3c5ef97912e46e",
+      "leakage_passed": true,
+      "path": "D:\\Code\\BTL Khai phá\\BTL Khai phá main\\Explainable-CL-IoT-IDS\\explainablelot\\artifacts\\member1_handover_v2_final\\v2_no_number_corr95_s2029"
+    }
+  ],
+  "split_overlap": {
+    "note": "Split 2026 (development) and Split 2029 (confirmation) are stratified resamples of the SAME 49,997-row CIC-IoT2023 pool and are NOT statistically independent datasets.",
+    "total_clean_pool": 49997,
+    "dev2026_train_vs_confirm2029_train": 24502,
+    "dev2026_train_vs_confirm2029_val": 5229,
+    "dev2026_train_vs_confirm2029_test": 5266,
+    "dev2026_val_vs_confirm2029_test": 1113,
+    "dev2026_test_vs_confirm2029_test": 1121,
+    "dev2026_test_size": 7500,
+    "confirm2029_test_size": 7500
+  }
+}
