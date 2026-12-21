@@ -1,0 +1,29 @@
+{
+  "train_cfg": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "buffers": [
+      500,
+      2000,
+      5000
+    ],
+    "hidden": [
+      128,
+      64
+    ],
+    "batch_size": 128,
+    "replay_batch_size": 128,
+    "epochs": 40,
+    "patience": 6,
+    "lr": 0.001,
+    "device": "cpu",
+    "threads": 4
+  },
+  "hyperparams": {
+    "derpp_alpha": 0.2,
+    "derpp_beta": 1.0
+  }
+}

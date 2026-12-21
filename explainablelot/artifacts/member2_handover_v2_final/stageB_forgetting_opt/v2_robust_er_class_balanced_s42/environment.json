@@ -1,0 +1,13 @@
+{
+  "git_commit": "80f7fa1",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "device": "cpu",
+  "packages": {
+    "torch": "2.13.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.17.1"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "best_val_selected_config": "v2_robust_er_class_balanced",
+  "best_val_composite_score": 0.861285448383355,
+  "all_checkpoints_and_buffers_verified": true,
+  "total_seconds": 546.2
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Pre-declared multi-criteria validation score (NEVER uses test set): 0.50 * val_macro_f1_T4 + 0.30 * (1 - val_forgetting_proxy) + 0.20 * (1 - val_far_benign_T4). Where val_forgetting_proxy is mean drop of old-class validation recall from earlier tasks to T4.",
+  "weights": {
+    "val_macro_f1": 0.5,
+    "val_stability": 0.3,
+    "val_low_far": 0.2
+  }
+}
