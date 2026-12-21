@@ -40,7 +40,10 @@ explainablelot/artifacts/improvements_real/
 explainablelot/artifacts/robustness_*/
 explainablelot/artifacts/member1_data_upgrade_v1/experiments/datasets/
 explainablelot/artifacts/member1_data_upgrade_v1/experiments/runs_*/
-explainablelot/artifacts/member2_cl_upgrade_v1/
+explainablelot/artifacts/member2_cl_upgrade_v1/*
+!explainablelot/artifacts/member2_cl_upgrade_v1/cl_algorithms_comparison.csv
+!explainablelot/artifacts/member2_cl_upgrade_v1/buffer_strategies_comparison.csv
+!explainablelot/artifacts/member2_cl_upgrade_v1/task_orders_comparison.csv
 
 # Keep only the 4 official Pareto s42 checkpoints in member2_handover_v2_final
 explainablelot/artifacts/member2_handover_v2_final/stageA_dev2026_benchmark/*
